@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { Bodoni_Moda, Geist, Geist_Mono } from "next/font/google";
-import { SmoothScroll } from "@/components/smooth-scroll";
+import { Anton, Archivo_Black, Bodoni_Moda, Geist, Geist_Mono } from "next/font/google";
+import { PointerFx } from "@/components/site/pointer-fx";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -13,26 +13,46 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-/** High-contrast display serif in the vein of BT Glyphius on huyml.co. */
+/** High-contrast display serif — normal + italic for editorial headlines. */
 const displaySerif = Bodoni_Moda({
   variable: "--font-display",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+});
+
+/** Ultra-condensed Impact-style display — About cover (matches reference). */
+const displayCondensed = Anton({
+  variable: "--font-display-condensed",
+  subsets: ["latin"],
+  weight: "400",
+});
+
+/** Heavy grotesk for the Projects opener (loud, poster-style type). */
+const displayHeavy = Archivo_Black({
+  variable: "--font-display-heavy",
+  subsets: ["latin"],
+  weight: "400",
 });
 
 export const metadata: Metadata = {
-  title: "Shagun Pareek",
-  description: "Portfolio of Shagun Pareek",
+  title: {
+    default: "Shagun Pareek",
+    template: "%s",
+  },
+  description:
+    "Portfolio of Shagun Pareek — full-stack developer building thoughtful digital products.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${displaySerif.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${displaySerif.variable} ${displayCondensed.variable} ${displayHeavy.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <SmoothScroll>{children}</SmoothScroll>
+        {children}
+        <PointerFx />
       </body>
     </html>
   );
