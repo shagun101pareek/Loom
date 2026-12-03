@@ -33,6 +33,10 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 
+# Private about media (keep locally, don't publish)
+/public/about/*
+!/public/about/.gitkeep
+
 # vercel
 .vercel
 

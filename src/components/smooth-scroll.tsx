@@ -23,26 +23,22 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
 
     lenis.on("scroll", onScroll);
 
-    // Lock while the girl plays or Where I Work is open; unlock on the name page.
-    const syncScrollLock = () => {
-      const intro = document.documentElement.dataset.intro;
-      const split = document.documentElement.dataset.split;
-      if (intro === "playing" || split === "open") {
+    // The intro sets data-intro="playing" and needs the page locked underneath.
+    const syncIntroLock = () => {
+      if (document.documentElement.dataset.intro === "playing") {
         lenis.stop();
         return;
       }
-      if (intro === "done" || intro === "reduced") {
-        window.scrollTo(0, 0);
-        lenis.scrollTo(0, { immediate: true, force: true });
-      }
+      window.scrollTo(0, 0);
+      lenis.scrollTo(0, { immediate: true, force: true });
       lenis.start();
     };
-    syncScrollLock();
+    syncIntroLock();
 
-    const scrollLock = new MutationObserver(syncScrollLock);
-    scrollLock.observe(document.documentElement, {
+    const introLock = new MutationObserver(syncIntroLock);
+    introLock.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ["data-intro", "data-split"],
+      attributeFilter: ["data-intro"],
     });
 
     const tick = (time: number) => {
@@ -53,7 +49,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     gsap.ticker.lagSmoothing(0);
 
     return () => {
-      scrollLock.disconnect();
+      introLock.disconnect();
       gsap.ticker.remove(tick);
       lenis.destroy();
     };
