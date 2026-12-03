@@ -1,0 +1,483 @@
+/* Contact — the closing poster. */
+
+.ct {
+  --ct-bg: #121114;
+  --ct-ink: #f4f1ea;
+  --ct-red: #ff4d2e;
+  --mx: 70%;
+  --my: 40%;
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100%;
+  padding: calc(4.25rem + clamp(0.75rem, 3vh, 2rem)) max(clamp(1.25rem, 5vw, 4.5rem), 8.5rem) 0
+    clamp(1.25rem, 5vw, 4.5rem);
+  overflow: hidden;
+  background: var(--ct-bg);
+  color: var(--ct-ink);
+  isolation: isolate;
+}
+
+.ct-glow {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(28rem circle at var(--mx) var(--my), rgba(255, 77, 46, 0.16), transparent 65%),
+    radial-gradient(40rem circle at 85% 110%, rgba(226, 177, 90, 0.12), transparent 60%);
+  transition: background-position 0.2s ease;
+}
+
+.ct-grain {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.08;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Faint outlined marquee behind everything. */
+.ct-marquee {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 3.6rem;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ct-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: ct-marquee 40s linear infinite;
+}
+
+.ct-marquee-track span {
+  font-family: var(--font-display-heavy), "Arial Black", sans-serif;
+  font-size: clamp(4rem, 13vw, 12rem);
+  line-height: 1;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(244, 241, 234, 0.07);
+}
+
+.ct-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: center;
+  gap: clamp(1.5rem, 5vw, 4.5rem);
+  min-height: 0;
+}
+
+.ct-kicker {
+  margin: 0 0 1.1rem;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--ct-ink) 60%, transparent);
+}
+
+.ct-dot,
+.ct-status-dot {
+  display: inline-block;
+  width: 0.42rem;
+  height: 0.42rem;
+  margin-right: 0.4rem;
+  border-radius: 50%;
+  background: var(--ct-red);
+  box-shadow: 0 0 10px var(--ct-red);
+  vertical-align: 0.05em;
+}
+
+.ct-status-dot {
+  background: #7fd88f;
+  box-shadow: 0 0 10px #7fd88f;
+  animation: ct-pulse 2s ease-in-out infinite;
+}
+
+.ct-title {
+  display: grid;
+  margin: 0;
+  font-family: var(--font-display-heavy), "Arial Black", Impact, sans-serif;
+  font-weight: 400;
+  font-size: clamp(2.4rem, min(6.2vw, 10.5vh), 7rem);
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+}
+
+.ct-title > span {
+  position: relative;
+  width: max-content;
+}
+
+.ct-outline {
+  color: transparent;
+  -webkit-text-stroke: clamp(1px, 0.12vw, 2px) var(--ct-ink);
+}
+
+.ct-period {
+  display: inline-block;
+  width: 0.14em;
+  height: 0.14em;
+  margin-left: 0.06em;
+  border-radius: 50%;
+  background: var(--ct-red);
+  box-shadow: 0 0 18px var(--ct-red);
+}
+
+/* The journey's bee, perched by the headline. */
+.ct-bee {
+  position: absolute;
+  top: 0.08em;
+  right: -1.05em;
+  width: 0.85em;
+  height: 0.7em;
+  transform: rotate(10deg);
+  filter: drop-shadow(0 0 10px rgba(255, 200, 110, 0.45));
+}
+
+.ct-bee .bee-bob {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: ct-bob 1.6s ease-in-out infinite alternate;
+}
+
+.ct-bee .bee-wing {
+  transform-box: fill-box;
+  animation: ct-flap 0.12s ease-in-out infinite alternate;
+}
+
+.ct-bee .bee-wing-back {
+  transform-origin: 100% 100%;
+}
+
+.ct-bee .bee-wing-front {
+  transform-origin: 0% 100%;
+}
+
+.ct-lede {
+  max-width: 30rem;
+  margin: clamp(1rem, 3vh, 1.5rem) 0 0;
+  font-size: 0.98rem;
+  font-weight: 300;
+  line-height: 1.6;
+  color: color-mix(in srgb, var(--ct-ink) 72%, transparent);
+}
+
+.ct-email-row {
+  margin-top: clamp(1.1rem, 3.5vh, 2rem);
+}
+
+.ct-email {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  max-width: 100%;
+  padding: 0.85rem 0.9rem 0.85rem 1.3rem;
+  border: 1px solid rgba(244, 241, 234, 0.18);
+  border-radius: 999px;
+  background: rgba(244, 241, 234, 0.04);
+  color: var(--ct-ink);
+  cursor: pointer;
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.25s ease, background 0.25s ease;
+}
+
+.ct-email:hover {
+  border-color: var(--ct-red);
+  background: rgba(255, 77, 46, 0.08);
+}
+
+.ct-email-addr {
+  overflow: hidden;
+  font-family: var(--font-display), ui-serif, Georgia, serif;
+  font-size: clamp(1.05rem, 1.9vw, 1.6rem);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ct-email-chip {
+  flex: none;
+  padding: 0.4rem 0.75rem;
+  border-radius: 999px;
+  background: var(--ct-ink);
+  color: #121114;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+.ct-email-chip.is-copied {
+  background: #7fd88f;
+}
+
+.ct-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ct-link {
+  display: inline-flex;
+  gap: 0.45rem;
+  padding: 0.65rem 1.05rem;
+  border: 1px solid rgba(244, 241, 234, 0.2);
+  border-radius: 999px;
+  color: var(--ct-ink);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.64rem;
+  letter-spacing: 0.14em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.ct-link:hover,
+.ct-link:focus-visible {
+  background: var(--ct-ink);
+  border-color: var(--ct-ink);
+  color: #121114;
+  outline: none;
+}
+
+.ct-status {
+  margin: clamp(1rem, 3vh, 1.6rem) 0 0;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--ct-ink) 65%, transparent);
+}
+
+/* ---------- Form ---------- */
+
+.ct-form-card {
+  padding: clamp(1.1rem, 3.5vh, 2rem) clamp(1.1rem, 2.4vw, 2rem);
+  border: 1px solid rgba(244, 241, 234, 0.12);
+  border-radius: 1.4rem;
+  background: rgba(244, 241, 234, 0.035);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.8);
+}
+
+.ct-form-title {
+  margin: 0 0 1rem;
+  font-family: var(--font-display), ui-serif, Georgia, serif;
+  font-size: 1.5rem;
+  font-style: italic;
+}
+
+.ct .contact-form {
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(0.7rem, 2vh, 1.1rem) 1.25rem;
+}
+
+.ct .contact-field:nth-child(n + 3),
+.ct .contact-actions {
+  grid-column: 1 / -1;
+}
+
+.ct .contact-field label {
+  color: color-mix(in srgb, var(--ct-ink) 55%, transparent);
+}
+
+.ct .contact-field input,
+.ct .contact-field textarea {
+  color: var(--ct-ink);
+  border-bottom-color: rgba(244, 241, 234, 0.2);
+}
+
+.ct .contact-field input::placeholder,
+.ct .contact-field textarea::placeholder {
+  color: rgba(244, 241, 234, 0.3);
+}
+
+.ct .contact-field input:focus,
+.ct .contact-field textarea:focus {
+  border-bottom-color: var(--ct-red);
+}
+
+.ct .contact-field textarea {
+  min-height: clamp(4.5rem, 12vh, 7rem);
+  resize: none;
+}
+
+.ct .contact-submit {
+  border-color: var(--ct-red);
+  border-radius: 999px;
+  background: var(--ct-red);
+  color: #fff;
+}
+
+.ct .contact-submit:hover:not(:disabled),
+.ct .contact-submit:focus-visible:not(:disabled) {
+  background: transparent;
+  color: var(--ct-ink);
+}
+
+.ct .contact-feedback p {
+  margin: 0;
+  font-size: 0.82rem;
+}
+
+/* ---------- Footer ---------- */
+
+.ct-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  margin-top: clamp(1rem, 3vh, 1.75rem);
+  padding: 1rem 0 clamp(1rem, 3vh, 1.5rem);
+  border-top: 1px solid rgba(244, 241, 234, 0.1);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.56rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--ct-ink) 50%, transparent);
+}
+
+.ct-top {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ct-ink);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+.ct-top:hover {
+  color: var(--ct-red);
+}
+
+/* ---------- Keyframes ---------- */
+
+@keyframes ct-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes ct-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@keyframes ct-bob {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes ct-flap {
+  to {
+    transform: rotate(-16deg) scaleY(0.62);
+  }
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 900px) {
+  .ct {
+    padding-right: clamp(1.25rem, 5vw, 4.5rem);
+  }
+
+  .ct-main {
+    grid-template-columns: 1fr;
+    align-content: start;
+    gap: 1rem;
+  }
+
+  .ct-title {
+    font-size: clamp(2.2rem, 11vw, 3.6rem);
+  }
+
+  .ct-lede,
+  .ct-foot-mid,
+  .ct-status {
+    display: none;
+  }
+
+  .ct-email-row {
+    margin-top: 0.8rem;
+  }
+
+  .ct-email {
+    padding: 0.6rem 0.6rem 0.6rem 0.9rem;
+  }
+
+  .ct-email-addr {
+    font-size: 0.92rem;
+  }
+
+  .ct-links {
+    margin-top: 0.6rem;
+  }
+
+  .ct-link {
+    padding: 0.5rem 0.8rem;
+    font-size: 0.56rem;
+  }
+
+  .ct-form-card {
+    padding: 0.9rem 1rem;
+  }
+
+  .ct-form-title {
+    display: none;
+  }
+
+  .ct .contact-form {
+    gap: 0.5rem 0.9rem;
+  }
+
+  .ct .contact-field {
+    gap: 0.15rem;
+  }
+
+  .ct .contact-field input,
+  .ct .contact-field textarea {
+    padding: 0.4rem 0;
+    font-size: 0.9rem;
+  }
+
+  .ct .contact-field textarea {
+    min-height: 3.2rem;
+  }
+
+  .ct-marquee {
+    display: none;
+  }
+
+  .ct-foot {
+    margin-top: 0.5rem;
+    padding: 0.7rem 0 0.9rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ct *,
+  .ct *::before {
+    animation: none !important;
+  }
+}

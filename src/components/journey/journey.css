@@ -1,0 +1,885 @@
+/* Journey — a night meadow. The daylight scene (the real content) sits underneath;
+   a night canvas covers it and the bee's honey-light erases the dark as it flies. */
+
+.jt {
+  --honey: #e2b15a;
+  --honey-deep: #b1843e;
+  --night: rgb(14, 13, 20);
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  background: var(--night);
+  color: var(--site-charcoal);
+  isolation: isolate;
+  cursor: none;
+  user-select: none;
+}
+
+.jt.is-touch,
+.jt.is-lit {
+  cursor: auto;
+}
+
+.jt button {
+  cursor: pointer;
+}
+
+/* ---------- Daylight (underneath) ---------- */
+
+/* No z-index here: found chapters must be able to rise above the night layer. */
+.jt-day {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, #d9e8ee 0%, var(--site-cream) 46%, #f2dfb6 100%);
+}
+
+.jt-day::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(36, 35, 31, 0.05) 0.65px, transparent 0.7px);
+  background-size: 12px 12px;
+}
+
+.jt-sun {
+  position: absolute;
+  top: 12%;
+  right: 16%;
+  width: clamp(7rem, 13vw, 11rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffe6ad 0%, rgba(255, 222, 150, 0.4) 45%, transparent 70%);
+}
+
+.jt-hills {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 30%;
+}
+
+.jt-hill-back {
+  fill: color-mix(in srgb, var(--site-sage) 26%, var(--site-cream));
+}
+
+.jt-hill-front {
+  fill: color-mix(in srgb, var(--site-sage) 42%, var(--site-cream));
+}
+
+.jt-route {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.jt-route path {
+  fill: none;
+  stroke: var(--honey);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 2 9;
+}
+
+.jt-sprig {
+  position: absolute;
+  width: 3.2rem;
+  color: color-mix(in srgb, var(--site-charcoal) 70%, transparent);
+  opacity: 0.8;
+  transform-origin: 50% 100%;
+  animation: jt-sway 3.6s ease-in-out infinite alternate;
+}
+
+.jt-sprig-a {
+  left: 4%;
+  bottom: 14%;
+}
+
+.jt-sprig-b {
+  right: 24%;
+  bottom: 10%;
+}
+
+/* Chapters */
+.jt-spots {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jt-spot {
+  position: absolute;
+  z-index: 1;
+  width: 0;
+  height: 0;
+}
+
+/* Found: the chapter lifts above the night and glows like a lantern. */
+.jt-spot.is-found {
+  z-index: 4;
+  animation: jt-lantern-in 0.9s ease both;
+}
+
+.jt-spot.is-found::before {
+  content: "";
+  position: absolute;
+  top: -11rem;
+  left: -11rem;
+  width: 22rem;
+  height: 22rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 205, 120, 0.3) 0%, rgba(255, 180, 80, 0.1) 40%, transparent 68%);
+  pointer-events: none;
+  animation: jt-flicker 2.6s ease-in-out infinite alternate;
+}
+
+.jt.is-lit .jt-spot.is-found::before {
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+
+.jt:not(.is-lit) .jt-spot.is-found .jt-sprout {
+  color: rgba(244, 241, 234, 0.55);
+}
+
+.jt-sprout {
+  position: absolute;
+  top: 1.5rem;
+  left: -1.2rem;
+  width: 2.4rem;
+  color: color-mix(in srgb, var(--site-charcoal) 60%, transparent);
+}
+
+.jt-flower {
+  position: absolute;
+  top: -3.1rem;
+  left: -3.1rem;
+  z-index: 1;
+  width: 6.2rem;
+  height: 6.2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--site-charcoal);
+}
+
+.jt-flower:focus-visible {
+  outline: 2px solid var(--honey);
+  outline-offset: 4px;
+}
+
+.jt-flower-mark {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.jt-flower-mark svg {
+  width: 2.2rem;
+  height: 2.2rem;
+  opacity: 0;
+  transform: scale(0.4) rotate(-20deg);
+  transition: opacity 0.4s ease 0.5s, transform 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) 0.5s;
+}
+
+.jt-spot.is-found .jt-flower-mark svg {
+  opacity: 1;
+  transform: none;
+}
+
+/* Flower bud → bloom (classes come from <Flower />). */
+.journey-flower-svg {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 6px 10px rgba(36, 35, 31, 0.12));
+}
+
+.journey-petals {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.56) rotate(-55deg);
+  transition: transform 1s cubic-bezier(0.3, 1.5, 0.45, 1) 0.1s;
+}
+
+.journey-petal {
+  opacity: 0.55;
+  transition: opacity 0.5s ease calc(0.15s + var(--i) * 0.06s);
+}
+
+.journey-flower-core {
+  fill: color-mix(in srgb, var(--honey) 55%, var(--site-cream));
+  transition: fill 0.5s ease;
+}
+
+.jt-spot.is-found .journey-petals {
+  transform: none;
+}
+
+.jt-spot.is-found .journey-petal {
+  opacity: 1;
+}
+
+.jt-spot.is-found .journey-flower-core {
+  fill: #fffaf0;
+}
+
+@media (hover: hover) {
+  .jt-flower:hover .journey-flower-svg {
+    animation: jt-wiggle 0.7s ease-in-out;
+  }
+}
+
+.jt-card,
+.jt-sheet {
+  width: min(17rem, 20vw);
+  padding: 1rem 1.1rem 1.1rem;
+  border: 1px solid color-mix(in srgb, var(--site-charcoal) 13%, transparent);
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--site-white) 88%, transparent);
+  box-shadow: 0 26px 50px -30px rgba(36, 35, 31, 0.55);
+  user-select: text;
+}
+
+.jt-card {
+  position: absolute;
+  left: 0;
+  transform: translateX(-50%);
+}
+
+.jt-spot.is-card-below .jt-card {
+  top: 4.4rem;
+}
+
+.jt-spot.is-card-above .jt-card {
+  bottom: 4.4rem;
+}
+
+.jt-spot.is-near .jt-card {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--honey) 60%, transparent),
+    0 30px 60px -30px rgba(36, 35, 31, 0.6);
+}
+
+.jt-card-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 0 0.5rem;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.56rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--site-muted);
+}
+
+.jt-card-title {
+  margin: 0;
+  font-family: var(--font-display), ui-serif, Georgia, serif;
+  font-size: 1.4rem;
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.jt-card-place {
+  margin: 0.25rem 0 0;
+  font-size: 0.74rem;
+  font-style: italic;
+  color: color-mix(in srgb, var(--site-charcoal) 70%, transparent);
+}
+
+.jt-card-copy {
+  margin: 0.55rem 0 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--site-charcoal) 85%, transparent);
+}
+
+.jt-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0.7rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jt-chips li {
+  padding: 0.24rem 0.55rem;
+  border: 1px solid color-mix(in srgb, var(--honey-deep) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--honey) 14%, transparent);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.56rem;
+}
+
+/* Hive (classes from <Hive />) */
+.jt-hive {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.journey-hive-svg {
+  position: absolute;
+  top: -3.6rem;
+  left: -3.6rem;
+  width: 7.2rem;
+  height: 7.2rem;
+  color: var(--site-charcoal);
+  overflow: visible;
+  filter: drop-shadow(0 10px 16px rgba(177, 132, 62, 0.25));
+}
+
+.journey-hive-cell {
+  fill: var(--site-white);
+  transition: fill 0.5s ease calc(var(--i) * 0.12s);
+}
+
+.jt.is-lit .journey-hive-cell {
+  fill: var(--honey);
+}
+
+/* ---------- Night (on top) ---------- */
+
+.jt-night,
+.jt-fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.jt-night {
+  z-index: 2;
+  transition: opacity 1.8s ease;
+}
+
+.jt-ghost {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transition: opacity 1.4s ease;
+}
+
+.jt-fx {
+  z-index: 4;
+}
+
+.jt.is-lit .jt-night,
+.jt.is-lit .jt-ghost {
+  opacity: 0;
+}
+
+.jt-star {
+  fill: #f4f1ea;
+  opacity: 0.5;
+  animation: jt-twinkle 3.2s ease-in-out infinite;
+}
+
+.jt-ghost-route {
+  fill: none;
+  stroke: rgba(244, 241, 234, 0.14);
+  stroke-width: 1.4;
+  stroke-dasharray: 2 10;
+  stroke-linecap: round;
+}
+
+.jt-ghost-ring {
+  fill: none;
+  stroke: rgba(226, 177, 90, 0.4);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: jt-breathe 2.6s ease-in-out infinite;
+}
+
+.jt-ghost-num {
+  fill: rgba(244, 241, 234, 0.45);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-anchor: middle;
+}
+
+.jt-ghost .is-found .jt-ghost-ring,
+.jt-ghost .is-found .jt-ghost-num {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.jt-ghost-hex {
+  fill: none;
+  stroke: rgba(244, 241, 234, 0.2);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 5;
+}
+
+/* Warm halo around the bee. */
+.jt-glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 4;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  will-change: transform;
+  transition: opacity 1.2s ease;
+}
+
+.jt-glow::before {
+  content: "";
+  position: absolute;
+  top: -13rem;
+  left: -13rem;
+  width: 26rem;
+  height: 26rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 196, 110, 0.22) 0%, rgba(255, 170, 70, 0.08) 35%, transparent 62%);
+  mix-blend-mode: screen;
+  animation: jt-flicker 2.4s ease-in-out infinite alternate;
+}
+
+.jt.is-lit .jt-glow {
+  opacity: 0;
+}
+
+/* ---------- Bee ---------- */
+
+.jt-bee {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.jt-bee-turn {
+  position: absolute;
+  top: -34px;
+  left: -42px;
+  width: 84px;
+  height: 70px;
+  transform-origin: 46% 60%;
+  filter: drop-shadow(0 0 14px rgba(255, 200, 110, 0.55)) drop-shadow(0 10px 10px rgba(0, 0, 0, 0.3));
+}
+
+.jt .bee-bob {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: bee-bob 1.5s ease-in-out infinite alternate;
+}
+
+.honey-bee {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.bee-wing {
+  transform-box: fill-box;
+  animation-name: bee-flap;
+  animation-duration: calc(0.12s / var(--flap, 1));
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+
+.bee-wing-back {
+  transform-origin: 100% 100%;
+  animation-delay: -0.05s;
+}
+
+.bee-wing-front {
+  transform-origin: 0% 100%;
+}
+
+.bee-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bee-blink 4.2s ease-in-out infinite;
+}
+
+.bee-antennae {
+  transform-box: fill-box;
+  transform-origin: 0% 100%;
+  animation: bee-antennae 2.4s ease-in-out infinite alternate;
+}
+
+/* ---------- Heading, HUD, finale ---------- */
+
+.jt-head {
+  position: absolute;
+  top: calc(4.25rem + clamp(0.75rem, 3vh, 1.75rem));
+  left: 50%;
+  z-index: 6;
+  width: min(40rem, 90vw);
+  text-align: center;
+  transform: translateX(-50%);
+  color: #f4f1ea;
+  pointer-events: none;
+  transition: color 1.4s ease;
+}
+
+.jt.is-lit .jt-head {
+  color: var(--site-charcoal);
+}
+
+.jt-kicker {
+  margin: 0 0 0.7rem;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.jt-dot {
+  display: inline-block;
+  width: 0.42rem;
+  height: 0.42rem;
+  margin-right: 0.4rem;
+  border-radius: 50%;
+  background: var(--honey);
+  box-shadow: 0 0 10px var(--honey);
+  vertical-align: 0.05em;
+}
+
+.jt-title {
+  margin: 0;
+  font-family: var(--font-display), ui-serif, Georgia, serif;
+  font-weight: 500;
+  font-size: clamp(2rem, min(4.4vw, 7vh), 3.8rem);
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+
+.jt-title em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--honey);
+}
+
+.jt.is-lit .jt-title em {
+  color: var(--honey-deep);
+}
+
+.jt-hint {
+  margin: 0.7rem 0 0;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.jt-hud {
+  position: absolute;
+  left: clamp(1rem, 2.6vw, 2.25rem);
+  bottom: clamp(1rem, 3vh, 1.75rem);
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.5rem 0.6rem 0.5rem 0.75rem;
+  border: 1px solid rgba(244, 241, 234, 0.16);
+  border-radius: 999px;
+  background: rgba(20, 19, 26, 0.6);
+  color: #f4f1ea;
+  backdrop-filter: blur(10px);
+  transition: background 1.4s ease, color 1.4s ease, border-color 1.4s ease;
+}
+
+.jt.is-lit .jt-hud {
+  background: color-mix(in srgb, var(--site-cream) 85%, transparent);
+  border-color: color-mix(in srgb, var(--site-charcoal) 14%, transparent);
+  color: var(--site-charcoal);
+}
+
+.journey-jar {
+  width: 1.5rem;
+  height: 2.05rem;
+  color: currentColor;
+}
+
+.journey-jar-honey {
+  transition: y 0.8s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.jt-hud p {
+  display: grid;
+  margin: 0;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.52rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.jt-hud strong {
+  font-size: 0.85rem;
+}
+
+.jt-hud-btn {
+  margin-left: 0.4rem;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.56rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+.jt-hud-btn:hover {
+  background: var(--honey);
+  border-color: var(--honey);
+  color: #1a1814;
+}
+
+.jt-finale {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(1.25rem, 6vh, 3.5rem);
+  z-index: 6;
+  display: grid;
+  justify-items: center;
+  gap: 0.8rem;
+  text-align: center;
+  transform: translate(-50%, 16px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.9s ease 0.8s, transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.8s;
+}
+
+.jt.is-lit .jt-finale {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  pointer-events: auto;
+}
+
+.jt-finale p {
+  margin: 0;
+  font-family: var(--font-display), ui-serif, Georgia, serif;
+  font-size: clamp(1.4rem, 2.6vw, 2.1rem);
+  font-style: italic;
+}
+
+.jt-finale button {
+  padding: 0.7rem 1.2rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--site-charcoal);
+  color: var(--site-cream);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: transform 0.25s ease;
+}
+
+.jt-finale button:hover {
+  transform: translateY(-2px);
+}
+
+.jt-sheet {
+  display: none;
+}
+
+/* ---------- Keyframes ---------- */
+
+@keyframes bee-flap {
+  from {
+    transform: rotate(0deg) scaleY(1);
+  }
+  to {
+    transform: rotate(-16deg) scaleY(0.62);
+  }
+}
+
+@keyframes bee-bob {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes bee-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.12);
+  }
+}
+
+@keyframes bee-antennae {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+
+@keyframes jt-sway {
+  from {
+    rotate: -4deg;
+  }
+  to {
+    rotate: 4deg;
+  }
+}
+
+@keyframes jt-wiggle {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  25% {
+    rotate: -7deg;
+  }
+  60% {
+    rotate: 5deg;
+  }
+}
+
+@keyframes jt-twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+@keyframes jt-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+}
+
+@keyframes jt-flicker {
+  from {
+    opacity: 0.85;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+}
+
+@keyframes jt-lantern-in {
+  from {
+    opacity: 0;
+    filter: brightness(1.6);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+  }
+}
+
+@keyframes jt-sheet-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 24px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-height: 760px) {
+  .jt-card-copy {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+  }
+
+  .jt-chips {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .jt-card {
+    display: none;
+  }
+
+  .jt-flower {
+    top: -2.6rem;
+    left: -2.6rem;
+    width: 5.2rem;
+    height: 5.2rem;
+  }
+
+  .jt-sheet {
+    position: absolute;
+    left: 50%;
+    bottom: 5.25rem;
+    z-index: 7;
+    display: block;
+    width: calc(100% - 2rem);
+    animation: jt-sheet-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    transform: translateX(-50%);
+  }
+
+  .jt-hud-btn {
+    padding: 0.45rem 0.6rem;
+  }
+
+  .jt-sprig-b {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jt *,
+  .jt *::before,
+  .jt *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}

@@ -1,90 +1,104 @@
-import Image from "next/image";
+import { EngineeringComposition } from "@/components/engineering-composition";
 
-type WorkChapterProps = {
-  eyebrow?: string;
-  title: [string, string];
-  place: string;
-  role: string;
-  blurb: string;
-  imageSrc: string;
-  imageAlt: string;
-  /** Soft cue that the next chapter slides up on scroll. */
-  hint?: string;
-  priority?: boolean;
-};
+const SKILLS = [
+  "Next.js",
+  "React",
+  "Node.js",
+  "MongoDB",
+  "APIs",
+  "Product Engineering",
+] as const;
 
-/** One full-viewport chapter: type bottom-left, workplace image on the right. */
-export function WorkChapter({
-  eyebrow,
-  title,
-  place,
-  role,
-  blurb,
-  imageSrc,
-  imageAlt,
-  hint,
-  priority = false,
-}: WorkChapterProps) {
+/** Present chapter — editorial type + abstract engineering composition. */
+export function WhereIWorkHero() {
   return (
     <article className="work-chapter">
-      <div className="work-chapter-copy">
-        {eyebrow ? <p className="work-chapter-eyebrow">{eyebrow}</p> : null}
-        <h2 className="work-chapter-title">
-          <span className="block font-light">{title[0]}</span>
-          <span className="block font-medium">{title[1]}</span>
-        </h2>
-        <p className="work-chapter-meta">
-          <span>{place}</span>
-          <span className="work-chapter-dot" aria-hidden="true">
-            ·
-          </span>
-          <span>{role}</span>
+      <div className="work-chapter-copy" data-work-reveal="copy">
+        <p className="work-chapter-index" aria-hidden="true">
+          02. <span />
         </p>
-        <p className="work-chapter-blurb">{blurb}</p>
-        {hint ? <p className="work-chapter-hint">{hint}</p> : null}
+        <p className="work-chapter-eyebrow">My current chapter · 2026</p>
+
+        <h2 className="work-chapter-title">
+          <span className="block font-light">Where</span>
+          <span className="block font-medium">I Work</span>
+        </h2>
+
+        <p className="work-chapter-role">Full-Stack Developer Intern</p>
+        <p className="work-chapter-company">@ Stance Health</p>
+
+        <p className="work-chapter-blurb">
+          Building across the stack, connecting interfaces, APIs and data to make
+          complex healthcare workflows feel simple.
+        </p>
+
+        <ul className="work-skills" aria-label="Technologies">
+          {SKILLS.map((skill) => (
+            <li key={skill}>{skill}</li>
+          ))}
+        </ul>
+
+        <p className="work-chapter-hint">
+          Scroll to explore
+          <span className="work-chapter-hint-arrow" aria-hidden="true">
+            ↓
+          </span>
+        </p>
       </div>
 
-      <div className="work-chapter-media">
-        <Image
-          src={imageSrc}
-          alt={imageAlt}
-          fill
-          sizes="(max-width: 767px) 100vw, 52vw"
-          className="object-cover"
-          priority={priority}
-        />
+      <div className="work-chapter-media" data-work-reveal="scene">
+        <EngineeringComposition />
       </div>
     </article>
   );
 }
 
-/** Present workplace — shown first behind the opening name doors. */
-export function WhereIWorkHero() {
-  return (
-    <WorkChapter
-      title={["Where", "I Work"]}
-      place="Independent"
-      role="Product designer"
-      blurb="The desk I keep now — remote days, quiet light, work that still feels close to the hand."
-      imageSrc="/work/present.jpg"
-      imageAlt="Current studio workspace with desk and window light"
-      hint="Scroll"
-      priority
-    />
-  );
-}
-
-/** Past workplaces — revealed when the present chapter slides up. */
+/** Past chapter — revealed when the present page slides up. */
 export function WhereIUsedToWork() {
   return (
-    <WorkChapter
-      eyebrow="Before"
-      title={["Where I", "Used to Work"]}
-      place="Studio years"
-      role="2019 — 2024"
-      blurb="Earlier rooms and teams — the places that shaped how I still make things."
-      imageSrc="/work/past.jpg"
-      imageAlt="Earlier studio archive with sketches and soft light"
-    />
+    <article className="work-chapter work-chapter-past-layout">
+      <div className="work-chapter-copy">
+        <p className="work-chapter-index" aria-hidden="true">
+          03. <span />
+        </p>
+        <p className="work-chapter-eyebrow">Earlier rooms</p>
+        <h2 className="work-chapter-title work-chapter-title-compact">
+          <span className="block font-light">Where I</span>
+          <span className="block font-medium">Used to Work</span>
+        </h2>
+        <p className="work-chapter-blurb">
+          Before Stance — learning by shipping, studying systems, and finding the
+          craft in connecting product to code.
+        </p>
+        <ul className="work-past-list">
+          <li>
+            <span>Campus &amp; self-directed builds</span>
+            <span>Foundations</span>
+          </li>
+          <li>
+            <span>Freelance &amp; side projects</span>
+            <span>Practice</span>
+          </li>
+          <li>
+            <span>Open experiments</span>
+            <span>Curiosity</span>
+          </li>
+        </ul>
+      </div>
+
+      <div className="work-chapter-media work-chapter-media-quiet">
+        <div className="work-quiet-stage" aria-hidden="true">
+          <div className="work-quiet-card">
+            <span className="eng-label">archive</span>
+            <p>Notes · sketches · early APIs</p>
+          </div>
+          <div className="work-quiet-card work-quiet-card-2">
+            <span className="eng-label">stack</span>
+            <p>React · Node · Mongo</p>
+          </div>
+          <div className="work-quiet-orb" />
+        </div>
+      </div>
+    </article>
   );
 }

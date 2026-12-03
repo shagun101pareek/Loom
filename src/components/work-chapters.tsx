@@ -5,13 +5,14 @@ import gsap from "gsap";
 import { WhereIUsedToWork, WhereIWorkHero } from "@/components/where-i-work";
 
 /**
- * Two full-viewport chapters stacked in one stage.
- * After the name doors open, wheel/touch slides the present page up
- * to reveal the past — no extra document height, no scrollbar.
+ * Two full-viewport chapters in one stage.
+ * After the name doors open: reveal the present chapter, then wheel slides
+ * it up to reveal the past — no extra document height.
  */
 export function WorkChapters() {
   const stageRef = useRef<HTMLDivElement>(null);
   const presentRef = useRef<HTMLDivElement>(null);
+  const revealed = useRef(false);
 
   useLayoutEffect(() => {
     const stage = stageRef.current;
@@ -23,7 +24,30 @@ export function WorkChapters() {
     let enabled = document.documentElement.dataset.split === "open";
     let touchY: number | null = null;
     let tween: gsap.core.Tween | undefined;
+    let revealTween: gsap.core.Tween | undefined;
     let wheelLock = false;
+
+    const revealEls = present.querySelectorAll("[data-work-reveal]");
+    if (!reduce) {
+      gsap.set(revealEls, { opacity: 0, y: 16 });
+    }
+
+    const runReveal = () => {
+      if (revealed.current) return;
+      revealed.current = true;
+      if (reduce) {
+        gsap.set(revealEls, { clearProps: "opacity,transform" });
+        return;
+      }
+      revealTween = gsap.to(revealEls, {
+        opacity: 1,
+        y: 0,
+        duration: 0.65,
+        stagger: 0.1,
+        ease: "power2.out",
+        overwrite: true,
+      });
+    };
 
     const apply = (progress: number, immediate = false) => {
       const next = Math.min(1, Math.max(0, progress));
@@ -89,7 +113,9 @@ export function WorkChapters() {
 
     const syncEnabled = () => {
       enabled = document.documentElement.dataset.split === "open";
-      if (!enabled) {
+      if (enabled) {
+        runReveal();
+      } else {
         wheelLock = false;
         apply(0, true);
       }
@@ -109,6 +135,7 @@ export function WorkChapters() {
     return () => {
       watch.disconnect();
       tween?.kill();
+      revealTween?.kill();
       window.removeEventListener("wheel", onWheel);
       stage.removeEventListener("touchstart", onTouchStart);
       stage.removeEventListener("touchend", onTouchEnd);

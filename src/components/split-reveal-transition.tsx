@@ -1,40 +1,63 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import type { AboutAssets } from "@/components/about/about-view";
+import { Deck } from "@/components/deck/deck";
 import { LandingHero } from "@/components/landing-hero";
-import { WorkChapters } from "@/components/work-chapters";
 
 gsap.registerPlugin(ScrollTrigger);
 
 /**
- * After the girl animation, the name page stays put. Scrolling opens it
- * from the centre onto Where I Work. Further wheel slides that chapter
- * up to reveal Where I Used to Work — still one viewport, no tall track.
+ * After the girl intro, the name lockup waits on `/`.
+ * First intentional scroll-down opens the doors onto the real About
+ * page (already mounted underneath) — URL stays `/`, no route change,
+ * no second About entrance animation, and doors do not close again.
  */
-export function SplitRevealTransition() {
-  const trackRef = useRef<HTMLDivElement>(null);
+export function SplitRevealTransition({
+  aboutAssets,
+}: {
+  aboutAssets: AboutAssets;
+}) {
   const leftRef = useRef<HTMLDivElement>(null);
   const rightRef = useRef<HTMLDivElement>(null);
+  const [doorsGone, setDoorsGone] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      delete document.documentElement.dataset.homePhase;
+    };
+  }, []);
 
   useLayoutEffect(() => {
-    const track = trackRef.current;
+    if (doorsGone) {
+      // Doors gone always means About is showing (also restores the phase
+      // after StrictMode's simulated unmount clears it in dev).
+      document.documentElement.dataset.homePhase = "about";
+      return;
+    }
+
     const left = leftRef.current;
     const right = rightRef.current;
-    if (!track || !left || !right) return;
+    if (!left || !right) return;
 
     const syncViewport = () => {
-      document.documentElement.style.setProperty("--split-vh", `${window.innerHeight}px`);
+      document.documentElement.style.setProperty(
+        "--split-vh",
+        `${window.innerHeight}px`,
+      );
     };
 
     syncViewport();
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) return;
-
-    let ctx: gsap.Context | undefined;
-    let settled = false;
+    let armed = false;
+    let opening = false;
+    let revealed = false;
+    let wheelAcc = 0;
+    let touchY: number | null = null;
+    let openTween: gsap.core.Tween | null = null;
 
     const applyOpen = (progress: number) => {
       const opened = Math.min(1, Math.max(0, progress));
@@ -46,50 +69,88 @@ export function SplitRevealTransition() {
       gsap.set(right, { xPercent: 100 * opened, force3D: true });
     };
 
-    const lockWhereIWork = () => {
-      document.documentElement.dataset.split = "open";
+    const finishReveal = () => {
+      if (revealed) return;
+      revealed = true;
       applyOpen(1);
+      document.documentElement.dataset.homePhase = "about";
+      setDoorsGone(true);
+      requestAnimationFrame(() => ScrollTrigger.refresh());
     };
 
-    const setup = () => {
-      if (ctx) return;
-      // Overflow unlocks with data-intro="done". Measure after that reflow.
-      void document.documentElement.offsetHeight;
-      syncViewport();
+    const openDoors = () => {
+      if (opening || revealed || !armed) return;
+      opening = true;
+      wheelAcc = 0;
+      document.documentElement.dataset.homePhase = "opening";
+
+      if (reduce) {
+        finishReveal();
+        return;
+      }
+
+      openTween?.kill();
+      openTween = gsap.to([left, right], {
+        xPercent: (i) => (i === 0 ? -100 : 100),
+        duration: 0.95,
+        ease: "power3.inOut",
+        force3D: true,
+        onComplete: finishReveal,
+      });
+    };
+
+    const onWheel = (event: WheelEvent) => {
+      if (!armed || revealed) return;
+      if (opening) {
+        event.preventDefault();
+        return;
+      }
+      if (event.deltaY <= 0) {
+        wheelAcc = Math.max(0, wheelAcc + event.deltaY);
+        return;
+      }
+      event.preventDefault();
+      wheelAcc += event.deltaY;
+      if (wheelAcc > 28) openDoors();
+    };
+
+    const onTouchStart = (event: TouchEvent) => {
+      if (!armed || revealed) return;
+      touchY = event.touches[0]?.clientY ?? null;
+    };
+
+    const onTouchMove = (event: TouchEvent) => {
+      if (!armed || revealed || touchY == null) return;
+      if (opening) {
+        event.preventDefault();
+        return;
+      }
+      const y = event.touches[0]?.clientY;
+      if (y == null) return;
+      if (touchY - y > 36) {
+        event.preventDefault();
+        openDoors();
+      }
+    };
+
+    const arm = () => {
+      if (armed) return;
+      armed = true;
+      document.documentElement.dataset.homePhase = "lockup";
       window.scrollTo(0, 0);
       applyOpen(0);
       delete document.documentElement.dataset.split;
-
-      ctx = gsap.context(() => {
-        ScrollTrigger.create({
-          trigger: track,
-          start: "top top",
-          end: "bottom bottom",
-          onUpdate: (self) => {
-            const travelled = Math.max(1, track.offsetHeight - window.innerHeight);
-            if (!settled && window.scrollY >= travelled - 1) {
-              settled = true;
-              lockWhereIWork();
-              return;
-            }
-            if (settled) {
-              applyOpen(1);
-              return;
-            }
-            applyOpen(window.scrollY <= 0 ? 0 : self.progress);
-          },
-        });
-      }, track);
-
-      ScrollTrigger.refresh();
-      applyOpen(0);
+      window.addEventListener("wheel", onWheel, { passive: false });
+      window.addEventListener("touchstart", onTouchStart, { passive: true });
+      window.addEventListener("touchmove", onTouchMove, { passive: false });
     };
 
     const onIntro = () => {
       syncViewport();
-      if (document.documentElement.dataset.intro === "done") setup();
-      if (document.documentElement.dataset.intro === "reduced") setup();
+      const state = document.documentElement.dataset.intro;
+      if (state === "done" || state === "reduced") arm();
     };
+
     const introWatch = new MutationObserver(onIntro);
     introWatch.observe(document.documentElement, {
       attributes: true,
@@ -97,55 +158,52 @@ export function SplitRevealTransition() {
     });
     onIntro();
 
-    const onResize = () => {
-      syncViewport();
-      ScrollTrigger.refresh();
-    };
+    const onResize = () => syncViewport();
     window.addEventListener("resize", onResize);
     window.visualViewport?.addEventListener("resize", onResize);
 
     return () => {
       introWatch.disconnect();
+      openTween?.kill();
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
       window.removeEventListener("resize", onResize);
       window.visualViewport?.removeEventListener("resize", onResize);
       delete document.documentElement.dataset.split;
-      ctx?.revert();
     };
-  }, []);
+  }, [doorsGone]);
 
   return (
-    <>
+    <div className="home-continuum">
+      <div className="home-about-layer">
+        <Deck aboutAssets={aboutAssets} />
+      </div>
+
+      {!doorsGone ? (
+        <div className="home-doors-overlay" aria-hidden="true">
+          <div ref={leftRef} className="split-panel split-panel-left">
+            <div className="split-panel-sheet">
+              <LandingHero />
+            </div>
+          </div>
+          <div ref={rightRef} className="split-panel split-panel-right">
+            <div className="split-panel-sheet">
+              <LandingHero />
+            </div>
+          </div>
+        </div>
+      ) : null}
+
       <div className="landing-fallback">
         <LandingHero settle={false} />
       </div>
 
-      <section className="split-section bg-[#f3f0ea]" aria-label="Where I Work">
-        <div ref={trackRef} className="split-track">
-          <div className="split-sticky">
-            <div className="split-under">
-              <WorkChapters />
-            </div>
-
-            <div ref={leftRef} className="split-panel split-panel-left">
-              <div className="split-panel-sheet">
-                <LandingHero />
-              </div>
-            </div>
-
-            <div ref={rightRef} className="split-panel split-panel-right" aria-hidden="true">
-              <div className="split-panel-sheet">
-                <LandingHero />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <noscript>
         <style>
-          {`.split-panel{display:none}.split-track{height:auto!important}.split-sticky{position:relative;height:auto;overflow:visible}.split-under{position:relative;inset:auto}.landing-fallback{display:flex}`}
+          {`.home-doors-overlay{display:none}.landing-fallback{display:flex}`}
         </style>
       </noscript>
-    </>
+    </div>
   );
 }
