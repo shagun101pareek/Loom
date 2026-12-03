@@ -1,0 +1,524 @@
+/* ── One-page deck ─────────────────────────────────────────────────
+   Every chapter is one full screen. The track slides between them;
+   nothing scrolls. */
+
+.deck {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--site-cream);
+}
+
+.deck-track {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(0, calc(var(--deck-i, 0) * -100%), 0);
+  transition: transform 1.05s cubic-bezier(0.76, 0, 0.24, 1);
+  will-change: transform;
+}
+
+.deck-slide {
+  position: absolute;
+  top: calc(var(--slide) * 100%);
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--site-cream);
+  color: var(--site-ink);
+}
+
+.deck-slide-dark {
+  background: var(--site-charcoal);
+  color: var(--site-cream);
+}
+
+/* Content drifts slightly as its slide arrives, for depth. */
+.deck-slide > * {
+  transition: transform 1.05s cubic-bezier(0.76, 0, 0.24, 1), opacity 0.8s ease;
+}
+
+.deck-slide:not(.is-active) > * {
+  transform: translate3d(0, 9vh, 0) scale(0.985);
+  opacity: 0.4;
+}
+
+.deck-slide.is-past > * {
+  transform: translate3d(0, -9vh, 0) scale(0.985);
+}
+
+/* Entrance reveals: each marked element rises in once its slide is on screen. */
+.deck-slide [data-reveal] {
+  opacity: 0;
+  translate: 0 26px;
+  transition:
+    opacity 0.7s ease,
+    translate 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.deck-slide.is-active [data-reveal] {
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: calc(0.4s + var(--r, 0) * 0.08s);
+}
+
+/* ---------- Nav (buttons, not links) ---------- */
+
+/* Zero-specificity reset so the nav's own type rules still win. */
+:where(.deck .site-wordmark, .deck .site-nav-link, .deck .site-mobile-link, .about-cover-scroll) {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* ---------- Rail ---------- */
+
+.deck-rail {
+  position: fixed;
+  top: 50%;
+  right: clamp(0.75rem, 1.6vw, 1.5rem);
+  z-index: 45;
+  color: #fff;
+  mix-blend-mode: difference;
+  opacity: 0;
+  transform: translate(12px, -50%);
+  transition: opacity 0.6s ease 0.3s, transform 0.6s ease 0.3s;
+  pointer-events: none;
+}
+
+.deck.is-ready .deck-rail {
+  opacity: 1;
+  transform: translate(0, -50%);
+  pointer-events: auto;
+}
+
+.deck-rail ol {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.deck-rail-item {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  padding: 0.3rem 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.deck-rail-label {
+  opacity: 0;
+  transform: translateX(6px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  white-space: nowrap;
+}
+
+.deck-rail-index {
+  opacity: 0.45;
+  transition: opacity 0.3s ease;
+}
+
+.deck-rail-tick {
+  position: relative;
+  display: block;
+  width: 2px;
+  height: 1.6rem;
+  overflow: hidden;
+  border-radius: 2px;
+  background: color-mix(in srgb, currentColor 30%, transparent);
+  transition: height 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.deck-rail-fill {
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  transform: scaleY(var(--fill, 0));
+  transform-origin: top;
+  transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.deck-rail-item.is-current .deck-rail-tick {
+  height: 3.6rem;
+}
+
+.deck-rail-item.is-current .deck-rail-index,
+.deck-rail-item.is-current .deck-rail-label {
+  opacity: 1;
+  transform: none;
+}
+
+.deck-rail:hover .deck-rail-label,
+.deck-rail-item:focus-visible .deck-rail-label {
+  opacity: 0.85;
+  transform: none;
+}
+
+.deck-rail-item:hover .deck-rail-index {
+  opacity: 1;
+}
+
+.deck-rail-item:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* ---------- "Next" cue ---------- */
+
+.deck-next {
+  position: fixed;
+  right: clamp(1rem, 2.4vw, 2.25rem);
+  bottom: clamp(1rem, 2.6vh, 1.75rem);
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  mix-blend-mode: difference;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease 0.5s;
+}
+
+.deck.is-ready .deck-next {
+  opacity: 0.75;
+  pointer-events: auto;
+}
+
+.deck.is-ready .deck-next:hover {
+  opacity: 1;
+}
+
+.deck-next-arrow {
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 0.8rem;
+  animation: deck-nudge 1.8s ease-in-out infinite;
+}
+
+@keyframes deck-nudge {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+
+/* ── Shared bits ───────────────────────────────────────────────── */
+
+.slide-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.slide-chips li,
+.slide-chips button {
+  padding: 0.3rem 0.65rem;
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-radius: 999px;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+}
+
+.slide-scroll {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+/* ── About ─────────────────────────────────────────────────────── */
+
+.about-slide,
+.about-slide .about-cover {
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+}
+
+/* ── Project case study ────────────────────────────────────────── */
+
+/* Case study, opened in place. */
+.proj-case {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.proj-case-scrim {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgba(23, 23, 23, 0.35);
+  backdrop-filter: blur(3px);
+  cursor: pointer;
+  animation: deck-fade 0.4s ease both;
+}
+
+.proj-case-sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(44rem, 100%);
+  height: 100%;
+  padding: calc(4.25rem + 1.5rem) clamp(1.25rem, 4vw, 3rem) 1.5rem;
+  background: var(--site-cream);
+  box-shadow: -30px 0 60px -30px rgba(0, 0, 0, 0.4);
+  animation: deck-sheet-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.proj-case-dark {
+  background: var(--site-charcoal);
+  color: var(--site-cream);
+}
+
+.proj-case-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.proj-case-head .site-kicker {
+  margin: 0;
+}
+
+.proj-case-close {
+  padding: 0.5rem 0.85rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.proj-case-title {
+  margin: 1rem 0 0;
+  font-family: var(--font-display), ui-serif, Georgia, serif;
+  font-size: clamp(2.2rem, 4vw, 3.4rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+
+.proj-case-lede {
+  margin: 0.75rem 0 1.25rem;
+  font-size: 0.98rem;
+  font-weight: 300;
+  line-height: 1.6;
+  opacity: 0.8;
+}
+
+.proj-case-body {
+  display: grid;
+  gap: 1.25rem;
+  padding-right: 0.5rem;
+}
+
+.proj-case-section h4 {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.proj-case-section p,
+.proj-case-section ul:not(.slide-chips) {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 300;
+  line-height: 1.6;
+}
+
+.proj-case-section ul:not(.slide-chips) {
+  padding-left: 1.1rem;
+}
+
+@keyframes deck-sheet-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes deck-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ── Pointer effects (see pointer-fx.tsx) ──────────────────────── */
+
+[data-spotlight] {
+  position: relative;
+  isolation: isolate;
+}
+
+[data-spotlight]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    28rem circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    color-mix(in srgb, #e2b15a 14%, transparent),
+    transparent 62%
+  );
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+[data-spotlight].is-lit::after {
+  opacity: 1;
+}
+
+[data-tilt] {
+  transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+[data-tilt].is-tilting {
+  transition-duration: 0.12s;
+}
+
+/* ── Responsive ────────────────────────────────────────────────── */
+
+@media (max-width: 900px) {
+  .deck-rail {
+    display: none;
+  }
+}
+
+/* Phones: the About cover must fit one screen. */
+@media (max-width: 760px) {
+  .about-slide .about-cover {
+    height: 100%;
+    min-height: 0;
+    padding: 4.25rem 1.25rem 1rem;
+    gap: 0.4rem;
+    overflow: hidden;
+  }
+
+  .about-slide .about-cover-title {
+    font-size: clamp(3rem, 15vw, 4.5rem);
+  }
+
+  .about-slide .about-cover-portrait-slot {
+    width: 62vw;
+    height: min(34vh, 18rem);
+    margin: 0 auto;
+  }
+
+  /* Desktop offsets for the side blurbs push them off-screen on phones. */
+  .about-slide .about-cover-bottom,
+  .about-slide .about-cover-blurb-right {
+    transform: none;
+  }
+
+  .about-slide .about-cover-bottom {
+    gap: 0.85rem;
+    margin-top: 0;
+  }
+
+  .about-slide .about-cover-blurb-label {
+    margin-bottom: 0.35rem;
+  }
+
+  .about-slide .about-cover-blurb-lead {
+    margin-bottom: 0.25rem;
+    font-size: 0.95rem;
+  }
+
+  .about-slide .about-cover-blurb p {
+    margin-bottom: 0.3rem;
+    font-size: 0.8rem;
+    line-height: 1.45;
+  }
+
+  .about-slide .about-cover-blurb-right p:last-child {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .deck-next-label {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck-track,
+  .deck-slide > *,
+  .deck-slide [data-reveal] {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+
+  .deck-slide:not(.is-active) > * {
+    transform: none;
+  }
+
+  .deck-next-arrow {
+    animation: none;
+  }
+
+  [data-tilt] {
+    transform: none;
+  }
+}
+
+/* An open case study owns the screen: tuck the rail and the next cue away. */
+.deck:has(.proj-case) .deck-rail,
+.deck:has(.proj-case) .deck-next {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
