@@ -34,14 +34,6 @@ yarn-error.log*
 .env*
 .env*.local
 
-# Personal photos and documents. Kept on this machine only.
-# The site already falls back when these files are missing.
-/public/about/*
-!/public/about/.gitkeep
-/public/journey/*
-!/public/journey/.gitkeep
-/public/resume/
-
 # vercel
 .vercel
 
