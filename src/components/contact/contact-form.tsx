@@ -1,12 +1,15 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { mailtoHref } from "@/lib/mail-fallback";
 
 type Status =
   | { type: "idle" }
   | { type: "submitting" }
   | { type: "success"; message: string }
-  | { type: "error"; message: string };
+  | { type: "error"; message: string }
+  /** The mail service couldn't deliver: the same note, ready in their email app. */
+  | { type: "fallback"; href: string };
 
 export function ContactForm() {
   const [status, setStatus] = useState<Status>({ type: "idle" });
@@ -38,6 +41,10 @@ export function ContactForm() {
     }
 
     setStatus({ type: "submitting" });
+    const fallback = {
+      type: "fallback" as const,
+      href: mailtoHref(`[Portfolio] ${subject}`, `${message}\n\n${name} (${email})`),
+    };
 
     try {
       const response = await fetch("/api/contact", {
@@ -51,11 +58,10 @@ export function ContactForm() {
       };
 
       if (!response.ok || !payload.ok) {
-        setStatus({
+        // Their input was fine: delivery failed, so hand it to their email app.
+        setStatus(response.status >= 500 ? fallback : {
           type: "error",
-          message:
-            payload.message ??
-            "Something went wrong. Please email me directly instead.",
+          message: payload.message ?? "Something went wrong. Please try again.",
         });
         return;
       }
@@ -63,13 +69,10 @@ export function ContactForm() {
       form.reset();
       setStatus({
         type: "success",
-        message: payload.message ?? "Message sent — thank you.",
+        message: payload.message ?? "Message sent, thank you.",
       });
     } catch {
-      setStatus({
-        type: "error",
-        message: "Network error. Please try again or email me directly.",
-      });
+      setStatus(fallback);
     }
   }
 
@@ -136,6 +139,12 @@ export function ContactForm() {
           ) : null}
           {status.type === "error" ? (
             <p className="is-error">{status.message}</p>
+          ) : null}
+          {status.type === "fallback" ? (
+            <p className="is-fallback">
+              My mail robot is napping, but your note is ready.{" "}
+              <a href={status.href}>Send it from your email app →</a>
+            </p>
           ) : null}
         </div>
       </div>

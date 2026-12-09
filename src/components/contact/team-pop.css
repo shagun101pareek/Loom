@@ -1,0 +1,129 @@
+/* "Need someone good on your team?", words fly out of the screen, on scroll. */
+
+.tp {
+  --tp-bg: #121114;
+  --tp-ink: #f4f1ea;
+  --tp-red: #ff4d2e;
+  --p: 0;
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 50%, #1f1c22 0%, transparent 62%),
+    var(--tp-bg);
+  color: var(--tp-ink);
+  isolation: isolate;
+}
+
+.tp-grain {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0.08;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* A warm light that grows as the answer arrives. */
+.tp-glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 70vmax;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 77, 46, 0.22), transparent 60%);
+  opacity: clamp(0, calc((var(--p) - 0.6) * 2.5), 1);
+  scale: calc(0.6 + var(--p) * 0.4);
+  pointer-events: none;
+}
+
+.tp-stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  perspective: 900px;
+  perspective-origin: 50% 50%;
+}
+
+.tp-line {
+  grid-area: 1 / 1;
+  width: min(80vw, 70rem);
+  margin: 0;
+  font-family: var(--font-display-heavy), "Arial Black", Impact, sans-serif;
+  font-size: calc(clamp(2.6rem, min(7.2vw, 13vh), 7.6rem) * var(--fit, 1));
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  text-align: center;
+  text-transform: uppercase;
+  text-wrap: balance;
+  transform-style: preserve-3d;
+}
+
+.tp-w {
+  display: inline-block;
+  margin: 0 0.12em;
+  opacity: 0;
+  transform-origin: 50% 60%;
+  will-change: transform, opacity;
+}
+
+.tp-answer .tp-w:last-child {
+  color: var(--tp-red);
+}
+
+.tp-cue {
+  position: absolute;
+  left: 50%;
+  bottom: 2.2rem;
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  translate: -50% 0;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--tp-ink) 55%, transparent);
+}
+
+.tp-cue > span {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+  transition: opacity 0.4s ease;
+}
+
+.tp-cue-ask {
+  opacity: clamp(0, calc((0.6 - var(--p)) * 5), 1);
+}
+
+.tp-cue-answer {
+  opacity: clamp(0, calc((var(--p) - 0.92) * 12), 1);
+}
+
+.tp-cue-arrow {
+  grid-area: 2 / 1 !important;
+  animation: tp-bob 1.6s ease-in-out infinite;
+}
+
+@keyframes tp-bob {
+  50% {
+    translate: 0 5px;
+  }
+}
+
+@media (max-width: 760px) {
+  .tp-line {
+    width: 88vw;
+    font-size: clamp(2.1rem, 11vw, 3.4rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tp-cue-arrow {
+    animation: none;
+  }
+}

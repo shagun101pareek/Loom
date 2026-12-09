@@ -1,0 +1,873 @@
+/* Project case file, opens out of the clicked card into a full-screen dossier. */
+
+.pd {
+  /* Same dark palette as the rest of the site, tinted by the project's accent. */
+  --pd-paper: #131216;
+  --pd-ink: #f4f1ea;
+  --pd-card: #1c1a20;
+  --pd-red: #ff4d2e;
+  --pd-line: rgba(244, 241, 234, 0.12);
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+}
+
+.pd-scrim {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgba(10, 9, 12, 0.55);
+  cursor: pointer;
+}
+
+.pd-sheet {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 18% 28%, color-mix(in srgb, var(--acc) 16%, transparent), transparent 55%),
+    var(--pd-paper);
+  color: var(--pd-ink);
+}
+
+/* Paper grain + ruled margin line. */
+.pd-sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- Top bar ---------- */
+
+.pd-bar {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.1rem clamp(1.25rem, 4vw, 3rem);
+  border-bottom: 1px solid var(--pd-line);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.pd-bar p {
+  margin: 0;
+}
+
+.pd-bar-of,
+.pd-bar-meta {
+  color: color-mix(in srgb, var(--pd-ink) 55%, transparent);
+}
+
+.pd-dot {
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-right: 0.45rem;
+  border-radius: 50%;
+  background: var(--pd-red);
+  vertical-align: 0.05em;
+}
+
+.pd-bar-nav {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.pd-bar-nav button {
+  min-width: 2.3rem;
+  height: 2.3rem;
+  padding: 0 0.8rem;
+  border: 1px solid var(--pd-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--pd-ink);
+  font: inherit;
+  letter-spacing: 0.16em;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.pd-bar-nav button:hover,
+.pd-bar-nav button:focus-visible {
+  background: var(--pd-ink);
+  color: var(--pd-paper);
+  border-color: var(--pd-ink);
+  outline: none;
+}
+
+/* ---------- The way out, with a guide pointing at it ---------- */
+
+.pd-exit {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.pd-close {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--pd-red);
+  color: #fff;
+  font-size: 1.3rem;
+  cursor: pointer;
+  box-shadow: 0 10px 30px -8px rgba(255, 77, 46, 0.7);
+  transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1), background 0.2s ease;
+}
+
+/* A slow pulse ring so the eye lands on it. */
+.pd-close::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--pd-red);
+  animation: pd-ring 1.8s ease-out infinite;
+  pointer-events: none;
+}
+
+.pd-close:hover,
+.pd-close:focus-visible {
+  transform: rotate(90deg) scale(1.08);
+  outline: none;
+}
+
+.pd-guide {
+  width: 5rem;
+  margin-block: -0.8rem;
+  height: auto;
+  overflow: visible;
+}
+
+.pd-guide-body {
+  transform-origin: 26px 52px;
+  animation: pd-hop 1.6s ease-in-out infinite;
+}
+
+.pd-guide-blob {
+  fill: #f0b44c;
+}
+
+.pd-guide-shadow {
+  fill: rgba(0, 0, 0, 0.35);
+}
+
+.pd-guide-sprout {
+  fill: none;
+  stroke: #a3bba1;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.pd-guide-bud {
+  fill: #a3bba1;
+}
+
+.pd-guide-eyes {
+  transform-origin: 26px 31px;
+  animation: pd-blink 4s infinite;
+}
+
+.pd-guide-mouth {
+  fill: none;
+  stroke: #141217;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.pd-guide-cheek {
+  fill: #ff6a43;
+  opacity: 0.55;
+}
+
+.pd-guide-arm {
+  fill: none;
+  stroke: #f0b44c;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform-origin: 41px 34px;
+  animation: pd-point 0.8s ease-in-out infinite alternate;
+}
+
+.pd-guide-say {
+  position: relative;
+  margin: 0 0.35rem 0 0;
+  padding: 0.55rem 0.9rem;
+  border-radius: 1rem 1rem 0.25rem 1rem;
+  background: var(--pd-ink);
+  color: var(--pd-paper);
+  font-family: var(--font-display), ui-serif, Georgia, serif;
+  font-size: 1.1rem;
+  font-style: italic;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+  animation: pd-say 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) 0.9s both;
+}
+
+/* Reaching for the button: the guide waves goodbye. */
+.pd-exit.is-leaving .pd-guide-body {
+  animation: pd-wave 0.5s ease-in-out infinite alternate;
+}
+
+.pd-exit.is-leaving .pd-guide-mouth {
+  d: path("M23 42q3 -3 6 0");
+}
+
+@keyframes pd-ring {
+  from {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+@keyframes pd-hop {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  45% {
+    transform: translateY(-4px) scale(0.97, 1.03);
+  }
+  60% {
+    transform: translateY(0) scale(1.04, 0.96);
+  }
+}
+
+@keyframes pd-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes pd-point {
+  to {
+    transform: translateX(3px) rotate(-6deg);
+  }
+}
+
+@keyframes pd-wave {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes pd-say {
+  from {
+    opacity: 0;
+    transform: translateX(10px) scale(0.6);
+  }
+}
+
+/* ---------- Layout ---------- */
+
+.pd-scroll {
+  position: relative;
+  z-index: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--pd-ink) 30%, transparent) transparent;
+}
+
+.pd-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  padding: clamp(1.5rem, 4vh, 2.5rem) clamp(1.25rem, 4vw, 3rem) clamp(2.5rem, 8vh, 5rem);
+}
+
+/* Left: number, title, preview, stays put while the brief scrolls. */
+.pd-hero {
+  position: sticky;
+  top: clamp(1.5rem, 4vh, 2.5rem);
+  align-self: start;
+  display: grid;
+  gap: 1.2rem;
+}
+
+.pd-num {
+  position: absolute;
+  z-index: -1;
+  top: -0.18em;
+  right: 0;
+  font-family: var(--font-display-heavy), "Arial Black", sans-serif;
+  font-size: calc(clamp(8rem, 19vw, 17rem) * var(--fit, 1));
+  line-height: 0.8;
+  color: transparent;
+  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--pd-ink) 22%, transparent);
+  pointer-events: none;
+}
+
+.pd-title {
+  display: grid;
+  margin: 0;
+  font-family: var(--font-display-heavy), "Arial Black", Impact, sans-serif;
+  font-weight: 400;
+  font-size: calc(clamp(2.4rem, min(4.6vw, 10vh), 5.6rem) * var(--fit, 1));
+  line-height: 0.88;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+.pd-title-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.04em;
+}
+
+.pd-title-line > span {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.pd-period {
+  display: inline-block;
+  width: 0.16em;
+  height: 0.16em;
+  margin-left: 0.05em;
+  border-radius: 50%;
+  background: var(--pd-red);
+}
+
+.pd-tagline {
+  max-width: 28rem;
+  margin: 0;
+  font-family: var(--font-display), ui-serif, Georgia, serif;
+  font-size: clamp(1.25rem, 1.7vw, 1.6rem);
+  font-style: italic;
+  line-height: 1.3;
+  color: color-mix(in srgb, var(--pd-ink) 88%, transparent);
+}
+
+/* The card art, pinned to the file like a photo. */
+.pd-preview {
+  position: relative;
+  justify-self: start;
+  margin: 0.6rem 0 0.4rem 0.4rem;
+  rotate: -3deg;
+}
+
+.pd-preview-card {
+  width: min(19rem, 34vw);
+  overflow: hidden;
+  border-radius: 0.8rem;
+  background: #121114;
+  color: #f4f1ea;
+  box-shadow:
+    0 28px 50px -22px rgba(0, 0, 0, 0.8),
+    0 0 0 1px var(--pd-line);
+  zoom: 1.12;
+}
+
+.pd-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+.pd-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.2rem;
+  border-radius: 999px;
+  background: var(--pd-ink);
+  color: var(--pd-paper);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: background 0.2s ease, transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.pd-link:hover,
+.pd-link:focus-visible {
+  background: var(--pd-red);
+  color: #fff;
+  transform: translateY(-2px);
+  outline: none;
+}
+
+.pd-link:nth-child(n + 2) {
+  background: transparent;
+  color: var(--pd-ink);
+  box-shadow: inset 0 0 0 1.5px var(--pd-ink);
+}
+
+/* ---------- Right: the brief ---------- */
+
+.pd-body {
+  display: grid;
+  gap: clamp(2rem, 5vh, 3rem);
+  align-content: start;
+}
+
+.pd-lede {
+  margin: 0;
+  font-family: var(--font-display), ui-serif, Georgia, serif;
+  font-size: calc(clamp(1.3rem, 2vw, 1.9rem) * var(--fit, 1));
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.pd-label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 0.9rem;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.62rem;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--pd-ink) 60%, transparent);
+}
+
+.pd-label b {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 50%;
+  background: var(--pd-ink);
+  color: var(--pd-paper);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.pd-sec .pd-label::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--pd-line);
+}
+
+/* Problem → answer. */
+.pd-duo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: 0.8rem;
+}
+
+.pd-card {
+  padding: 1.3rem 1.3rem 1.5rem;
+  border-radius: 1rem;
+}
+
+.pd-card p:last-child {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.pd-problem {
+  background: var(--pd-card);
+  color: var(--pd-ink);
+  box-shadow: inset 0 0 0 1px var(--pd-line);
+}
+
+.pd-problem .pd-label {
+  color: rgba(244, 241, 234, 0.6);
+}
+
+.pd-problem .pd-label b {
+  background: var(--pd-red);
+  color: #fff;
+}
+
+.pd-answer {
+  background: var(--acc);
+  color: #141217;
+}
+
+.pd-answer .pd-label {
+  color: rgba(20, 18, 23, 0.7);
+}
+
+.pd-answer .pd-label b {
+  background: #141217;
+  color: var(--acc);
+}
+
+.pd-duo-arrow {
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: var(--pd-red);
+  color: #fff;
+  font-size: 1.1rem;
+}
+
+/* Architecture as a pipeline. */
+.pd-pipe {
+  position: relative;
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pd-pipe::before {
+  content: "";
+  position: absolute;
+  top: 1rem;
+  bottom: 1rem;
+  left: 1.05rem;
+  width: 2px;
+  background: repeating-linear-gradient(180deg, var(--pd-ink) 0 5px, transparent 5px 10px);
+  opacity: 0.35;
+}
+
+.pd-pipe li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.1rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.9rem;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.pd-pipe li > span:last-child {
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--pd-line);
+  border-radius: 0.7rem;
+  background: var(--pd-card);
+  transition: transform 0.3s ease, background 0.3s ease;
+}
+
+.pd-pipe li:hover > span:last-child {
+  transform: translateX(6px);
+  background: color-mix(in srgb, var(--acc) 14%, var(--pd-card));
+}
+
+.pd-pipe-node {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border: 2px solid var(--pd-ink);
+  border-radius: 50%;
+  background: var(--pd-paper);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.6rem;
+}
+
+/* Decisions as pinned notes. */
+.pd-calls {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 0.8rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pd-calls li {
+  position: relative;
+  padding: 2.1rem 1.1rem 1.2rem;
+  border-radius: 0.3rem;
+  background: var(--pd-card);
+  box-shadow: inset 0 0 0 1px var(--pd-line);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  rotate: var(--tilt, 0deg);
+  transition: rotate 0.35s cubic-bezier(0.3, 1.6, 0.5, 1), translate 0.35s ease;
+}
+
+.pd-calls li:hover {
+  rotate: 0deg;
+  translate: 0 -4px;
+}
+
+.pd-calls li > span {
+  position: absolute;
+  top: 0.75rem;
+  left: 1.1rem;
+  font-family: var(--font-display-heavy), "Arial Black", sans-serif;
+  font-size: 0.95rem;
+  color: var(--pd-red);
+}
+
+/* Challenges. */
+.pd-fights {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: fight;
+}
+
+.pd-fights li {
+  display: grid;
+  grid-template-columns: 2.4rem minmax(0, 1fr);
+  gap: 0.6rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--pd-line);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  counter-increment: fight;
+}
+
+.pd-fights li::before {
+  content: "⚑";
+  color: var(--pd-red);
+  font-size: 1rem;
+}
+
+.pd-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pd-stack li {
+  padding: 0.5rem 0.95rem;
+  border: 1.5px solid var(--pd-ink);
+  border-radius: 999px;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.pd-stack li:hover {
+  background: var(--pd-ink);
+  color: var(--pd-paper);
+}
+
+/* Next project. */
+.pd-next {
+  display: grid;
+  gap: 0.4rem;
+  justify-items: start;
+  margin-top: 1rem;
+  padding: 1.6rem 1.6rem 1.8rem;
+  border: 0;
+  border-radius: 1.2rem;
+  background: var(--pd-card);
+  box-shadow: inset 0 0 0 1px var(--pd-line);
+  color: var(--pd-ink);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.pd-next small {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.pd-next strong {
+  font-family: var(--font-display-heavy), "Arial Black", sans-serif;
+  font-weight: 400;
+  font-size: clamp(1.6rem, 3vw, 2.6rem);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.pd-next strong span {
+  display: inline-block;
+  transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.pd-next:hover,
+.pd-next:focus-visible {
+  background: var(--pd-red);
+  outline: none;
+}
+
+.pd-next:hover strong span {
+  transform: translateX(8px);
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 900px) {
+  .pd-bar {
+    grid-template-columns: 1fr auto;
+    padding: 0.8rem 1rem;
+  }
+
+  .pd-guide-say {
+    display: none;
+  }
+
+  .pd-grid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    padding: 1.5rem 1.15rem 3rem;
+  }
+
+  .pd-hero {
+    position: relative;
+    top: 0;
+  }
+
+
+  .pd-title {
+    font-size: clamp(2.4rem, 13vw, 4rem);
+  }
+
+  .pd-preview-card {
+    width: min(16rem, 72vw);
+    zoom: 1;
+  }
+
+  .pd-duo {
+    grid-template-columns: 1fr;
+  }
+
+  .pd-duo-arrow {
+    justify-self: center;
+    rotate: 90deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pd-close::before,
+  .pd-guide-body,
+  .pd-guide-eyes,
+  .pd-guide-arm {
+    animation: none !important;
+  }
+
+  .pd-pipe li > span:last-child,
+  .pd-calls li,
+  .pd-link,
+  .pd-next strong span {
+    transition: none;
+  }
+}
+
+/* Screenshot in a browser frame. */
+.pd-shot {
+  width: min(32rem, 40vw);
+  overflow: hidden;
+  border-radius: 0.8rem;
+  background: var(--pd-card);
+  box-shadow:
+    0 40px 70px -30px rgba(0, 0, 0, 0.9),
+    0 0 0 1px var(--pd-line);
+}
+
+.pd-shot-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.55rem 0.75rem;
+  border-bottom: 1px solid var(--pd-line);
+}
+
+.pd-shot-bar i {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: rgba(244, 241, 234, 0.2);
+}
+
+.pd-shot-bar i:first-child {
+  background: var(--pd-red);
+}
+
+.pd-shot-bar span {
+  margin-left: 0.6rem;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.06em;
+  color: color-mix(in srgb, var(--pd-ink) 55%, transparent);
+}
+
+.pd-shot-frame {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+}
+
+.pd-shot-img {
+  object-fit: cover;
+  object-position: 50% 0%;
+}
+
+/* "Coming soon", only inside the case file. */
+.pd-soon {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  justify-self: start;
+  margin: 0;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid color-mix(in srgb, #f0b44c 50%, transparent);
+  border-radius: 999px;
+  color: #f0b44c;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.pd-soon span {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: #f0b44c;
+  animation: pd-soon 1.6s ease-in-out infinite;
+}
+
+@keyframes pd-soon {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@media (max-width: 900px) {
+  .pd-shot {
+    width: 100%;
+  }
+}

@@ -1,0 +1,71 @@
+/* Base styles for the honeybee mark (used by Contact). */
+
+.honey-bee {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.bee-wing {
+  transform-box: fill-box;
+  animation: bee-flap 0.12s ease-in-out infinite alternate;
+}
+
+.bee-wing-back {
+  transform-origin: 100% 100%;
+  animation-delay: -0.05s;
+}
+
+.bee-wing-front {
+  transform-origin: 0% 100%;
+}
+
+.bee-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bee-blink 4.2s ease-in-out infinite;
+}
+
+.bee-antennae {
+  transform-box: fill-box;
+  transform-origin: 0% 100%;
+  animation: bee-antennae 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes bee-flap {
+  from {
+    transform: rotate(0deg) scaleY(1);
+  }
+  to {
+    transform: rotate(-16deg) scaleY(0.62);
+  }
+}
+
+@keyframes bee-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.12);
+  }
+}
+
+@keyframes bee-antennae {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bee-wing,
+  .bee-eyes,
+  .bee-antennae {
+    animation: none;
+  }
+}

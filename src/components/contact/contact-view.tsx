@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { SITE } from "@/content/site";
+import { FeedbackCard } from "@/components/contact/feedback-card";
 import { ContactForm } from "@/components/contact/contact-form";
-import { useDeck, useSlideActive } from "@/components/deck/deck-context";
+import { useSlideActive } from "@/components/deck/deck-context";
 import { HoneyBee } from "@/components/journey/honey-bee";
 import "./contact.css";
 
@@ -15,21 +16,10 @@ const LINKS = [
 
 /** The last chapter: a loud invitation, direct lines, and a form. */
 export function ContactSlide() {
-  const deck = useDeck();
   const active = useSlideActive();
   const rootRef = useRef<HTMLDivElement>(null);
   const [copied, setCopied] = useState(false);
-  const [clock, setClock] = useState("");
-  const year = new Date().getFullYear();
-
-  useEffect(() => {
-    const tick = () =>
-      setClock(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
-    tick();
-    const id = window.setInterval(tick, 15000);
-    return () => window.clearInterval(id);
-  }, []);
-
+  const [tab, setTab] = useState<"note" | "feedback">("note");
   // A glow that follows the cursor, and buttons that lean toward it.
   useEffect(() => {
     const root = rootRef.current;
@@ -88,9 +78,6 @@ export function ContactSlide() {
 
       <div className="ct-main">
         <div className="ct-left">
-          <p className="ct-kicker" data-reveal>
-            <span className="ct-dot" aria-hidden="true" /> 05 / Contact — have something in mind?
-          </p>
           <h2 className="ct-title" data-reveal>
             <span>GOT AN IDEA?</span>
             <span>
@@ -104,8 +91,8 @@ export function ContactSlide() {
             </span>
           </h2>
           <p className="ct-lede" data-reveal>
-            Interesting problems, ambitious ideas, or a role where I can build useful
-            things — my inbox is open.
+            Interesting problems, ambitious ideas, a role where I can build useful things, or just
+            honest feedback on this site. My inbox is open, and I read everything.
           </p>
 
           <div className="ct-email-row" data-reveal>
@@ -133,26 +120,57 @@ export function ContactSlide() {
               </li>
             ) : null}
           </ul>
-
-          <p className="ct-status" data-reveal>
-            <span className="ct-status-dot" aria-hidden="true" /> {SITE.availability}
-            {clock ? <span className="ct-status-time"> · my time {clock}</span> : null}
-          </p>
         </div>
 
-        <div className="ct-form-card" data-reveal>
-          <p className="ct-form-title">Or drop a note</p>
-          <ContactForm />
+        <div className={`ct-panel is-${tab}`} data-reveal>
+          <div className="ct-tabs" role="tablist" aria-label="Write to me">
+            <span className="ct-tabs-pill" aria-hidden="true" />
+            <button
+              type="button"
+              role="tab"
+              id="ct-tab-note"
+              aria-selected={tab === "note"}
+              aria-controls="ct-pane-note"
+              onClick={() => setTab("note")}
+            >
+              Drop a note
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="ct-tab-feedback"
+              aria-selected={tab === "feedback"}
+              aria-controls="ct-pane-feedback"
+              onClick={() => setTab("feedback")}
+            >
+              Leave feedback
+            </button>
+          </div>
+
+          {/* Both panes share one cell, so switching never changes the card's size. */}
+          <div className="ct-panes">
+            <div
+              id="ct-pane-note"
+              role="tabpanel"
+              aria-labelledby="ct-tab-note"
+              className="ct-pane"
+              inert={tab !== "note"}
+            >
+              <p className="ct-pane-lede">An idea, a role, a question. It lands straight in my inbox.</p>
+              <ContactForm />
+            </div>
+            <div
+              id="ct-pane-feedback"
+              role="tabpanel"
+              aria-labelledby="ct-tab-feedback"
+              className="ct-pane"
+              inert={tab !== "feedback"}
+            >
+              <FeedbackCard />
+            </div>
+          </div>
         </div>
       </div>
-
-      <footer className="ct-foot">
-        <span>© {year} {SITE.name}</span>
-        <span className="ct-foot-mid">Designed &amp; built by hand — Next.js, GSAP and one honeybee.</span>
-        <button type="button" className="ct-top" onClick={() => deck.goTo(0)}>
-          Back to the start <span aria-hidden="true">↑</span>
-        </button>
-      </footer>
     </div>
   );
 }

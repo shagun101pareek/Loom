@@ -9,7 +9,7 @@ export const SITE = {
     linkedin: "https://linkedin.com/in/shagunpareek777",
     leetcode: "https://leetcode.com/u/shagun_pareek/",
   },
-  resumeUrl: null as string | null,
+  resumeUrl: "/resume/Shagun_Pareek_Resume.pdf" as string | null,
 } as const;
 
 /**

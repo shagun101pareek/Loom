@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-/** High-contrast display serif — normal + italic for editorial headlines. */
+/** High-contrast display serif, normal + italic for editorial headlines. */
 const displaySerif = Bodoni_Moda({
   variable: "--font-display",
   subsets: ["latin"],
@@ -21,7 +21,7 @@ const displaySerif = Bodoni_Moda({
   style: ["normal", "italic"],
 });
 
-/** Ultra-condensed Impact-style display — About cover (matches reference). */
+/** Ultra-condensed Impact-style display, About cover (matches reference). */
 const displayCondensed = Anton({
   variable: "--font-display-condensed",
   subsets: ["latin"],
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     template: "%s",
   },
   description:
-    "Portfolio of Shagun Pareek — full-stack developer building thoughtful digital products.",
+    "Portfolio of Shagun Pareek, a full-stack developer building thoughtful digital products.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -7,7 +7,7 @@ import { WhereIUsedToWork, WhereIWorkHero } from "@/components/where-i-work";
 /**
  * Two full-viewport chapters in one stage.
  * After the name doors open: reveal the present chapter, then wheel slides
- * it up to reveal the past — no extra document height.
+ * it up to reveal the past, no extra document height.
  */
 export function WorkChapters() {
   const stageRef = useRef<HTMLDivElement>(null);

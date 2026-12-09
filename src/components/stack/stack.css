@@ -1,25 +1,26 @@
-/* Stack — loud poster + a custom mechanical keyboard of technologies. */
+/* Stack, loud poster + a spinning ring of technologies. */
 
 .sk {
   --sk-bg: #121114;
   --sk-ink: #f4f1ea;
   --sk-red: #ff4d2e;
-  --sk-frontend: #efe8da;
-  --sk-backend: #3a3842;
-  --sk-databases: #8fa892;
-  --sk-infra: #ff4d2e;
-  --sk-additional: #f6d33c;
+  /* Warm editorial palette: vermilion, ochre, bone, sage, clay. */
+  --sk-frontend: #ff6a43;
+  --sk-backend: #f0b44c;
+  --sk-databases: #ece3d2;
+  --sk-infra: #a3bba1;
+  --sk-additional: #d9a39b;
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.35fr);
   align-items: center;
   gap: clamp(1.5rem, 4vw, 4rem);
   height: 100%;
-  padding: calc(4.25rem + clamp(1rem, 4vh, 2.5rem)) max(clamp(1.25rem, 5vw, 4.5rem), 8.5rem)
+  padding: calc(1.25rem + clamp(1rem, 4vh, 2.5rem)) max(clamp(1.25rem, 5vw, 4.5rem), 8.5rem)
     clamp(1.5rem, 5vh, 3rem) clamp(1.25rem, 5vw, 4.5rem);
   overflow: hidden;
   background:
-    radial-gradient(ellipse at 70% 55%, #211f26 0%, transparent 60%),
+    radial-gradient(ellipse at 70% 55%, color-mix(in srgb, var(--sk-ink) 7%, var(--sk-bg)) 0%, transparent 60%),
     var(--sk-bg);
   color: var(--sk-ink);
   isolation: isolate;
@@ -59,7 +60,7 @@
   margin: 0;
   font-family: var(--font-display-heavy), "Arial Black", Impact, sans-serif;
   font-weight: 400;
-  font-size: clamp(2.2rem, min(5vw, 9.5vh), 5.8rem);
+  font-size: calc(clamp(2.2rem, min(5vw, 9.5vh), 5.8rem) * var(--fit, 1));
   line-height: 0.92;
   letter-spacing: -0.02em;
   white-space: nowrap;
@@ -85,9 +86,9 @@
 .sk-panel {
   margin-top: clamp(1.25rem, 4vh, 2.5rem);
   padding: clamp(1rem, 2.5vh, 1.4rem) 1.3rem;
-  border: 1px solid rgba(244, 241, 234, 0.12);
+  border: 1px solid color-mix(in srgb, var(--sk-ink) 12%, transparent);
   border-radius: 1rem;
-  background: rgba(244, 241, 234, 0.04);
+  background: color-mix(in srgb, var(--sk-ink) 4%, transparent);
   animation: sk-panel-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
@@ -115,7 +116,7 @@
   margin: 0.45rem 0 0.4rem;
   font-family: var(--font-display-heavy), sans-serif;
   font-weight: 400;
-  font-size: clamp(1.5rem, 2.6vw, 2.3rem);
+  font-size: calc(clamp(1.5rem, 2.6vw, 2.3rem) * var(--fit, 1));
   letter-spacing: -0.01em;
 }
 
@@ -148,7 +149,7 @@
 
 .sk-panel-related button {
   padding: 0.3rem 0.65rem;
-  border: 1px solid rgba(244, 241, 234, 0.22);
+  border: 1px solid color-mix(in srgb, var(--sk-ink) 22%, transparent);
   border-radius: 999px;
   background: none;
   color: var(--sk-ink);
@@ -163,19 +164,196 @@
   border-color: var(--sk-red);
 }
 
-/* ---------- Keyboard ---------- */
+/* ---------- Ring ---------- */
 
 .sk-right {
+  position: relative;
   display: grid;
-  gap: 0.9rem;
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-self: stretch;
   min-width: 0;
+  min-height: 0;
+}
+
+.sk-stage {
+  position: relative;
+  min-height: 0;
+  perspective: 1500px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.sk-stage:active {
+  cursor: grabbing;
+}
+
+/* A soft floor glow under the ring. */
+.sk-stage::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 70%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 77, 46, 0.12), transparent 62%);
+  pointer-events: none;
+}
+
+.sk-tilt {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-style: preserve-3d;
+  transform: rotateY(-36deg) rotateZ(-9deg);
+}
+
+.sk-ring {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.sk-slot {
+  --lit: 1;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--cw, 120px);
+  height: var(--ch, 90px);
+  margin-left: calc(var(--cw, 120px) * -0.5 + var(--col) * (var(--cw, 120px) + 5px));
+  margin-top: calc(var(--ch, 90px) * -0.5);
+  transform: rotateX(var(--a)) translateZ(var(--R, 220px));
+  transform-style: preserve-3d;
+}
+
+/* The button is a still hit area; the face inside it does the moving, so a
+   pulled-out card never slides out from under the cursor. */
+.sk-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sk-ink);
+  text-align: left;
+  cursor: pointer;
+  transform-style: preserve-3d;
+}
+
+
+.sk-card-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0.5rem 0.6rem 0.5rem 0.8rem;
+  overflow: hidden;
+  border-radius: 0.45rem;
+  /* Dark glass with a thin category-coloured edge, the colour is an accent,
+     not a fill. */
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--cat) 14%, #1c1a20), #141317 70%);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--cat) 30%, rgba(244, 241, 234, 0.06)),
+    inset 3px 0 0 var(--cat);
+  color: var(--sk-ink);
+  pointer-events: none;
+  transform: translateZ(0);
+  transition:
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.3s ease,
+    box-shadow 0.35s ease,
+    background 0.35s ease;
+}
+
+.sk-card-top {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: calc(var(--ch, 90px) * 0.085);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--cat) 80%, var(--sk-ink));
+  opacity: 0.85;
+}
+
+.sk-card-name {
+  font-family: var(--font-display-heavy), "Arial Black", sans-serif;
+  font-size: calc(var(--ch, 90px) * 0.17);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+
+/* Cards turned away from the viewer fade into the dark. */
+.sk-card-shade {
+  position: absolute;
+  inset: 0;
+  background: var(--sk-bg);
+  opacity: clamp(0, calc((0.85 - var(--lit)) * 0.85), 0.85);
+  pointer-events: none;
+}
+
+.sk-card:focus-visible {
+  outline: none;
+}
+
+/* Hover: the card lifts a little and lights up in its colour. */
+.sk-card.is-hover .sk-card-face,
+.sk-card:focus-visible .sk-card-face {
+  transform: translateZ(calc(var(--R, 220px) * 0.12)) scale(1.04);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--cat) 32%, #1c1a20), #17161a 75%);
+  box-shadow:
+    inset 0 0 0 1px var(--cat),
+    inset 3px 0 0 var(--cat),
+    0 0 28px -6px var(--cat);
+}
+
+/* Pinned: a quiet outline, no pop-out. */
+.sk-card.is-active .sk-card-face {
+  box-shadow:
+    inset 0 0 0 1.5px var(--sk-ink),
+    inset 3px 0 0 var(--cat);
+}
+
+.sk-card.is-related .sk-card-face {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--sk-ink) 45%, transparent),
+    inset 3px 0 0 var(--cat);
+}
+
+.sk-card.is-dim .sk-card-face {
+  opacity: 0.18;
+}
+
+.sk-panel-empty .sk-panel-blurb {
+  margin-top: 0.2rem;
+}
+
+.sk-hint {
+  margin: 0;
+  padding-bottom: 0.2rem;
+  text-align: center;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--sk-ink) 45%, transparent);
+}
+
+.sk-panel-cat em {
+  font-style: normal;
+  color: color-mix(in srgb, var(--sk-ink) 45%, transparent);
 }
 
 .sk-legend {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem 1rem;
-  margin: 0;
+  margin: 1.1rem 0 0;
   padding: 0;
   list-style: none;
   font-family: var(--font-geist-mono), ui-monospace, monospace;
@@ -192,242 +370,6 @@
 
 .sk-legend li.is-hover {
   color: var(--sk-ink);
-}
-
-.sk-board {
-  padding: clamp(0.7rem, 1.6vh, 1rem) clamp(0.7rem, 1.2vw, 1rem) clamp(0.8rem, 1.8vh, 1.1rem);
-  border-radius: 1.25rem;
-  background: linear-gradient(180deg, #24222a, #18171c);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 40px 80px -30px rgba(0, 0, 0, 0.8),
-    0 0 0 1px rgba(0, 0, 0, 0.6);
-  transform: perspective(1400px) rotateX(9deg);
-  transform-origin: 50% 100%;
-}
-
-.sk-board-top {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  margin: 0 0.2rem 0.7rem;
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 0.5rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--sk-ink) 40%, transparent);
-}
-
-.sk-led {
-  width: 0.4rem;
-  height: 0.4rem;
-  border-radius: 50%;
-  background: var(--sk-red);
-  box-shadow: 0 0 8px var(--sk-red);
-  animation: sk-blink 2.4s ease-in-out infinite;
-}
-
-.sk-board-hint {
-  margin-left: auto;
-}
-
-.sk-keys {
-  display: grid;
-  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-  gap: clamp(0.3rem, 0.6vw, 0.5rem);
-}
-
-.sk-key {
-  --cap: var(--sk-frontend);
-  --cap-ink: #1c1b1f;
-  height: clamp(2.6rem, 7.2vh, 4rem);
-  padding: 0;
-  border: 0;
-  border-radius: 0.55rem;
-  background: color-mix(in srgb, var(--cap) 55%, #000);
-  cursor: pointer;
-  transition: opacity 0.3s ease, filter 0.3s ease;
-}
-
-.sk-key-backend {
-  --cap: var(--sk-backend);
-  --cap-ink: #f4f1ea;
-}
-
-.sk-key-databases {
-  --cap: var(--sk-databases);
-}
-
-.sk-key-infra {
-  --cap: var(--sk-infra);
-  --cap-ink: #fff;
-}
-
-.sk-key-additional {
-  --cap: var(--sk-additional);
-}
-
-.sk-key-cap {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  height: 100%;
-  padding: 0.35rem 0.45rem 0.4rem;
-  border-radius: 0.55rem;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--cap) 100%, #fff 12%), var(--cap));
-  color: var(--cap-ink);
-  text-align: left;
-  box-shadow:
-    inset 0 -3px 0 rgba(0, 0, 0, 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.35);
-  transform: translateY(-5px);
-  transition: transform 0.12s ease, box-shadow 0.12s ease;
-}
-
-.sk-key-letter {
-  font-family: var(--font-display-heavy), sans-serif;
-  font-size: 0.75rem;
-  line-height: 1;
-  opacity: 0.55;
-}
-
-.sk-key-name {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: clamp(0.5rem, 0.72vw, 0.64rem);
-  line-height: 1.15;
-  letter-spacing: 0.02em;
-}
-
-.sk-key:hover .sk-key-cap {
-  transform: translateY(-3px);
-}
-
-.sk-key.is-pressed .sk-key-cap,
-.sk-key:active .sk-key-cap {
-  transform: translateY(-1px);
-  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.2);
-}
-
-.sk-key.is-dim {
-  opacity: 0.38;
-  filter: saturate(0.6);
-}
-
-.sk-key.is-related {
-  opacity: 1;
-}
-
-.sk-key.is-related .sk-key-cap {
-  box-shadow:
-    inset 0 -3px 0 rgba(0, 0, 0, 0.18),
-    0 0 0 2px rgba(244, 241, 234, 0.7),
-    0 0 18px rgba(244, 241, 234, 0.25);
-}
-
-.sk-key.is-active .sk-key-cap {
-  transform: translateY(-2px);
-  box-shadow:
-    inset 0 -2px 0 rgba(0, 0, 0, 0.2),
-    0 0 0 2px var(--sk-red),
-    0 0 26px rgba(255, 77, 46, 0.55);
-}
-
-.sk-key:focus-visible {
-  outline: 2px solid var(--sk-ink);
-  outline-offset: 3px;
-}
-
-.sk-key-space {
-  grid-column: 2 / span 5;
-  --cap: #2c2a33;
-  --cap-ink: #f4f1ea;
-}
-
-.sk-key-space .sk-key-cap {
-  align-items: center;
-  justify-content: center;
-}
-
-.sk-key-space .sk-key-name {
-  font-family: var(--font-display-heavy), sans-serif;
-  font-size: 0.8rem;
-  letter-spacing: 0.2em;
-}
-
-.sk-key.is-wave .sk-key-cap {
-  animation: sk-wave 0.5s ease both;
-  animation-delay: var(--d);
-}
-
-/* ---------- How I build ---------- */
-
-.sk-build {
-  grid-template-columns: 1fr;
-  align-content: center;
-  gap: clamp(1.5rem, 5vh, 3rem);
-}
-
-.sk-title-wide {
-  font-size: clamp(2.2rem, min(6vw, 10vh), 6.5rem);
-}
-
-.sk-flow {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 0.75rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.sk-flow button {
-  display: grid;
-  align-content: start;
-  gap: 0.6rem;
-  width: 100%;
-  height: 100%;
-  min-height: clamp(10rem, 28vh, 14rem);
-  padding: 1.2rem 1.1rem;
-  border: 1px solid rgba(244, 241, 234, 0.12);
-  border-radius: 1rem;
-  background: rgba(244, 241, 234, 0.03);
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: background 0.4s ease, border-color 0.4s ease, transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.sk-flow li.is-lit button {
-  border-color: rgba(255, 77, 46, 0.5);
-  background: rgba(255, 77, 46, 0.07);
-}
-
-.sk-flow button[aria-pressed="true"] {
-  transform: translateY(-8px);
-  background: var(--sk-red);
-  border-color: var(--sk-red);
-  color: #fff;
-}
-
-.sk-flow-index {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 0.6rem;
-  letter-spacing: 0.14em;
-  opacity: 0.7;
-}
-
-.sk-flow-label {
-  font-family: var(--font-display-heavy), sans-serif;
-  font-size: clamp(1rem, 1.5vw, 1.35rem);
-  letter-spacing: -0.01em;
-}
-
-.sk-flow-detail {
-  font-size: 0.85rem;
-  font-weight: 300;
-  line-height: 1.5;
-  opacity: 0.8;
 }
 
 /* ---------- Keyframes ---------- */
@@ -450,19 +392,6 @@
   }
   50% {
     opacity: 0.3;
-  }
-}
-
-@keyframes sk-wave {
-  0% {
-    transform: translateY(-5px);
-  }
-  40% {
-    transform: translateY(0);
-    filter: brightness(1.4);
-  }
-  100% {
-    transform: translateY(-5px);
   }
 }
 
@@ -503,52 +432,13 @@
     display: none;
   }
 
-  .sk-board {
-    transform: none;
-    padding: 0.5rem;
+  .sk-right {
+    align-self: auto;
+    height: 46vh;
   }
 
-  .sk-board-top {
-    display: none;
-  }
-
-  .sk-keys {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 0.3rem;
-  }
-
-  .sk-key {
-    height: 2.5rem;
-  }
-
-  .sk-key-letter {
-    display: none;
-  }
-
-  .sk-key-cap {
-    justify-content: center;
-    padding: 0.2rem 0.3rem;
-  }
-
-  .sk-key-name {
-    font-size: 0.48rem;
-  }
-
-  .sk-key-space {
-    grid-column: 1 / -1;
-  }
-
-  .sk-flow {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .sk-flow button {
-    min-height: 0;
-    padding: 0.8rem;
-  }
-
-  .sk-flow-detail {
-    font-size: 0.72rem;
+  .sk-tilt {
+    transform: rotateY(-30deg) rotateZ(-8deg);
   }
 }
 
@@ -558,3 +448,5 @@
     animation: none !important;
   }
 }
+
+

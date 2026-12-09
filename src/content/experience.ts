@@ -15,7 +15,7 @@ export type ExperienceEntry = {
 
 /**
  * Experience chapters grounded in existing portfolio copy and public profile.
- * Unacademy / Airlearn are omitted — they are not documented in this repo.
+ * Unacademy / Airlearn are omitted, they are not documented in this repo.
  */
 export const EXPERIENCES: ExperienceEntry[] = [
   {
@@ -23,7 +23,7 @@ export const EXPERIENCES: ExperienceEntry[] = [
     chapter: "01",
     company: "Stance Health",
     role: "Full-Stack Developer Intern",
-    duration: "2026 — Present",
+    duration: "2026 - Present",
     location: "Remote / India",
     overview:
       "Building across the stack, connecting interfaces, APIs and data to make complex healthcare workflows feel simple.",
@@ -59,7 +59,7 @@ export const EXPERIENCES: ExperienceEntry[] = [
     duration: "Earlier rooms",
     location: "Self-directed",
     overview:
-      "Before Stance — learning by shipping, studying systems, and finding the craft in connecting product to code.",
+      "Before Stance: learning by shipping, studying systems, and finding the craft in connecting product to code.",
     responsibilities: [
       "Learn systems by building end-to-end applications and side projects.",
       "Practice product thinking through freelance work and campus builds.",
@@ -72,7 +72,7 @@ export const EXPERIENCES: ExperienceEntry[] = [
     ],
     outcomes: [
       "A growing archive of notes, sketches, early APIs, and shipped prototypes.",
-      "A clearer sense of ownership — from idea to interface to infrastructure.",
+      "A clearer sense of ownership, from idea to interface to infrastructure.",
     ],
     technologies: ["React", "Node.js", "MongoDB", "TypeScript", "APIs"],
     tone: "dark",

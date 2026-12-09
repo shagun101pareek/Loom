@@ -6,13 +6,14 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { AboutAssets } from "@/components/about/about-view";
 import { Deck } from "@/components/deck/deck";
 import { LandingHero } from "@/components/landing-hero";
+import { LandingWater } from "@/components/landing-water";
 
 gsap.registerPlugin(ScrollTrigger);
 
 /**
  * After the girl intro, the name lockup waits on `/`.
  * First intentional scroll-down opens the doors onto the real About
- * page (already mounted underneath) — URL stays `/`, no route change,
+ * page (already mounted underneath), URL stays `/`, no route change,
  * no second About entrance animation, and doors do not close again.
  */
 export function SplitRevealTransition({
@@ -192,6 +193,7 @@ export function SplitRevealTransition({
               <LandingHero />
             </div>
           </div>
+          <LandingWater />
         </div>
       ) : null}
 

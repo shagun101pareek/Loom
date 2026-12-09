@@ -22,7 +22,7 @@ import { JourneyView } from "@/components/journey/journey-view";
 import { ProjectsHero } from "@/components/projects/projects-hero";
 import { StackBuildSlide, StackSlide } from "@/components/stack/stack-view";
 import { ContactSlide } from "@/components/contact/contact-view";
-import { SiteNav } from "@/components/site/site-nav";
+import { TeamPopSlide } from "@/components/contact/team-pop";
 import "./deck.css";
 
 /** Must match the track transition in deck.css. */
@@ -49,10 +49,11 @@ export function Deck({ aboutAssets }: { aboutAssets: AboutAssets }) {
   const slides = useMemo<Slide[]>(
     () => [
       { key: "about-cover", chapter: "about", tone: "dark", node: <AboutCover assets={aboutAssets} /> },
-      { key: "journey", chapter: "journey", tone: "dark", node: <JourneyView /> },
+      { key: "journey", chapter: "journey", tone: "dark", node: <JourneyView photos={aboutAssets.journeyPhotos} /> },
       { key: "projects-hero", chapter: "projects", tone: "dark", node: <ProjectsHero /> },
       { key: "stack", chapter: "stack", tone: "dark", node: <StackSlide /> },
       { key: "stack-build", chapter: "stack", tone: "dark", node: <StackBuildSlide /> },
+      { key: "ask", chapter: "contact", tone: "dark", node: <TeamPopSlide /> },
       { key: "contact", chapter: "contact", tone: "dark", node: <ContactSlide /> },
     ],
     [aboutAssets],
@@ -117,6 +118,9 @@ export function Deck({ aboutAssets }: { aboutAssets: AboutAssets }) {
     blockGesture.current = true;
 
     let lastWheel = 0;
+    let lastAbs = 0;
+    let lastSign = 0;
+    let lastSurge = 0;
     let gestureStart = 0;
     let travel = 0;
 
@@ -131,8 +135,16 @@ export function Deck({ aboutAssets }: { aboutAssets: AboutAssets }) {
       event.preventDefault();
 
       const now = performance.now();
-      const fresh = now - lastWheel > GESTURE_GAP_MS;
+      // A trackpad's momentum keeps the stream going with no gap, so also treat a
+      // sudden surge (a new swipe over decaying momentum) or a reversal as fresh.
+      const abs = Math.abs(delta);
+      const sign = Math.sign(delta);
+      const surge = abs > 14 && abs > lastAbs * 2.2 + 6 && now - lastSurge > 350;
+      const fresh = now - lastWheel > GESTURE_GAP_MS || surge || (sign !== lastSign && abs > 4);
+      if (surge) lastSurge = now;
       lastWheel = now;
+      lastAbs = abs;
+      lastSign = sign;
       if (fresh) {
         gestureStart = now;
         travel = 0;
@@ -162,6 +174,11 @@ export function Deck({ aboutAssets }: { aboutAssets: AboutAssets }) {
     let touchUsed = false;
 
     const onTouchStart = (event: TouchEvent) => {
+      // Things you drag by hand (the pendulum weight) are not page swipes.
+      if (event.target instanceof Element && event.target.closest("[data-touch-capture]")) {
+        touchStartY = null;
+        return;
+      }
       touchStartY = event.touches[0]?.clientY ?? null;
       touchLastY = touchStartY ?? 0;
       touchStart = performance.now();
@@ -229,10 +246,6 @@ export function Deck({ aboutAssets }: { aboutAssets: AboutAssets }) {
 
   const slide = slides[index];
   const chapterIndex = CHAPTERS.findIndex((chapter) => chapter.id === slide.chapter);
-  const chapterSlides = slides.filter((entry) => entry.chapter === slide.chapter);
-  const withinChapter = chapterSlides.findIndex((entry) => entry.key === slide.key);
-  const next = slides[index + 1];
-  const nextChapter = next ? CHAPTERS.find((chapter) => chapter.id === next.chapter) : null;
 
   return (
     <DeckContext.Provider value={api}>
@@ -240,11 +253,6 @@ export function Deck({ aboutAssets }: { aboutAssets: AboutAssets }) {
         ref={rootRef}
         className={`deck${enabled ? " is-ready" : ""} deck-tone-${slide.tone}`}
       >
-        <SiteNav
-          visible={enabled}
-          activeChapter={chapterIndex}
-          onSelect={goToChapter}
-        />
 
         <div className="deck-track" style={{ "--deck-i": index } as CSSProperties}>
           {slides.map((entry, i) => (
@@ -262,42 +270,6 @@ export function Deck({ aboutAssets }: { aboutAssets: AboutAssets }) {
           ))}
         </div>
 
-        <nav className="deck-rail" aria-label="Chapters">
-          <ol>
-            {CHAPTERS.map((chapter, i) => {
-              const fill =
-                i < chapterIndex ? 1 : i > chapterIndex ? 0 : (withinChapter + 1) / chapterSlides.length;
-              return (
-                <li key={chapter.id}>
-                  <button
-                    type="button"
-                    className={`deck-rail-item${i === chapterIndex ? " is-current" : ""}`}
-                    aria-current={i === chapterIndex ? "step" : undefined}
-                    onClick={() => goToChapter(chapter.id)}
-                  >
-                    <span className="deck-rail-label">{chapter.label}</span>
-                    <span className="deck-rail-index">{chapter.index}</span>
-                    <span className="deck-rail-tick" aria-hidden="true">
-                      <span className="deck-rail-fill" style={{ "--fill": fill } as CSSProperties} />
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
-        </nav>
-
-        {next && nextChapter ? (
-          <button type="button" className="deck-next" onClick={() => goTo(index + 1)}>
-            <span className="deck-next-label">
-              {next.chapter === slide.chapter ? "Keep going" : `${nextChapter.index} — ${nextChapter.label}`}
-            </span>
-            <span className="deck-next-arrow" aria-hidden="true">
-              ↓
-            </span>
-          </button>
-        ) : null}
-
         <p className="sr-only" aria-live="polite">
           {enabled ? `${CHAPTERS[chapterIndex].label}, chapter ${chapterIndex + 1} of ${CHAPTERS.length}` : ""}
         </p>
@@ -310,6 +282,8 @@ export function Deck({ aboutAssets }: { aboutAssets: AboutAssets }) {
 function scrollsInside(target: EventTarget | null, delta: number) {
   let el = target instanceof Element ? target : null;
   while (el && !el.hasAttribute("data-deck-slide")) {
+    // An element that handles the wheel itself (e.g. the Stack ring).
+    if (el.hasAttribute("data-wheel-capture")) return true;
     if (el instanceof HTMLElement && el.scrollHeight > el.clientHeight + 1) {
       const overflow = getComputedStyle(el).overflowY;
       if (overflow === "auto" || overflow === "scroll") {

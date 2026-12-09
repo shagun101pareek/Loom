@@ -9,7 +9,7 @@ import pushTrack from "@/data/girl-push-track.json";
  *
  * One continuous progress value drives the sprite, the curtain edge on
  * her palm, and the short exit that carries her off after the sheet is
- * open. No second timeline beat — the push keeps flowing until the name
+ * open. No second timeline beat, the push keeps flowing until the name
  * page is left alone.
  */
 export const INTRO_TUNING = {
@@ -30,7 +30,7 @@ export const INTRO_TUNING = {
    */
   handAlign: 0,
   handAlignMobile: 0,
-  /** Name rises as her hand reaches it — same continuous motion. */
+  /** Name rises as her hand reaches it, same continuous motion. */
   nameOffsetY: 22,
   nameDuration: 0.95,
   nameEase: "power2.out",
@@ -45,7 +45,7 @@ const FRAME_WIDTH = pushTrack.frameWidth;
 const FRAME_HEIGHT = pushTrack.frameHeight;
 const TRAIL_RATIO = pushTrack.trailRatio;
 
-/** Raw palm markers from the sheet — must match the drawn frame exactly. */
+/** Raw palm markers from the sheet, must match the drawn frame exactly. */
 const PALMS: Array<[number, number]> = pushTrack.palms.map(([x, y]) => [x, y]);
 
 function clamp(value: number, min: number, max: number) {
@@ -56,13 +56,13 @@ function isMobile(width: number) {
   return width <= INTRO_TUNING.mobileMaxWidth;
 }
 
-/** Sprite frame for drawing — discrete sheet cells. */
+/** Sprite frame for drawing, discrete sheet cells. */
 function frameIndex(clipProgress: number) {
   return Math.round(clamp(clipProgress, 0, 1) * (FRAME_COUNT - 1));
 }
 
 /**
- * Palm for the curtain edge — always the same cell the canvas is drawing.
+ * Palm for the curtain edge, always the same cell the canvas is drawing.
  * Interpolating here used to open the wall ahead of (or behind) the sprite
  * hand between frames; locking to the drawn frame keeps them aligned.
  */
@@ -136,7 +136,7 @@ function tearAt(progress: number, metrics: Metrics): Tear {
   const align = mobile ? INTRO_TUNING.handAlignMobile : INTRO_TUNING.handAlign;
   const handScreenX = x + palm[0] * metrics.imgW;
   const handScreenY = y + palm[1] * metrics.imgH;
-  // Once she is exiting, keep the sheet fully open — she has already pushed through.
+  // Once she is exiting, keep the sheet fully open, she has already pushed through.
   // Tip is the drawn palm so the wall boundary and her hand stay locked together.
   const tip = exit > 0 ? metrics.vw : clamp(handScreenX + align, 0, metrics.vw);
   const bulge = mobile ? INTRO_TUNING.mobileBulge : INTRO_TUNING.bulge;
@@ -157,7 +157,7 @@ function tearAt(progress: number, metrics: Metrics): Tear {
   };
 }
 
-/** Soft fabric dent whose peak sits exactly on her palm — shared by clip and seam. */
+/** Soft fabric dent whose peak sits exactly on her palm, shared by clip and seam. */
 function edgePoints(tear: Tear, metrics: Metrics) {
   const { base, tip, handY, span } = tear;
   const depth = tip - base;

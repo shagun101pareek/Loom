@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { SITE } from "@/content/site";
+import { deliver } from "@/lib/deliver";
 
 type ContactBody = {
   name?: string;
@@ -39,60 +40,17 @@ export async function POST(request: Request) {
     );
   }
 
-  const apiKey = process.env.RESEND_API_KEY;
-  const to = process.env.CONTACT_TO_EMAIL ?? SITE.email;
-  const from = process.env.CONTACT_FROM_EMAIL ?? "Portfolio <onboarding@resend.dev>";
+  const result = await deliver({
+    subject: `[Portfolio] ${subject}`,
+    text: `From: ${name} <${email}>\n\n${message}`,
+    replyTo: email,
+  });
 
-  if (!apiKey) {
-    return NextResponse.json(
-      {
-        ok: false,
-        message: `Form delivery isn’t configured yet. Email ${SITE.email} directly, or set RESEND_API_KEY (and optionally CONTACT_TO_EMAIL / CONTACT_FROM_EMAIL).`,
-      },
-      { status: 503 },
-    );
+  if (result === "sent") {
+    return NextResponse.json({ ok: true, message: "Message sent. I’ll get back to you soon." });
   }
-
-  try {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from,
-        to: [to],
-        reply_to: email,
-        subject: `[Portfolio] ${subject}`,
-        text: `From: ${name} <${email}>\n\n${message}`,
-      }),
-    });
-
-    if (!response.ok) {
-      const detail = await response.text();
-      console.error("Resend error:", detail);
-      return NextResponse.json(
-        {
-          ok: false,
-          message: `Couldn’t send right now. Please email ${SITE.email} instead.`,
-        },
-        { status: 502 },
-      );
-    }
-
-    return NextResponse.json({
-      ok: true,
-      message: "Message sent — I’ll get back to you soon.",
-    });
-  } catch (error) {
-    console.error("Contact send failed:", error);
-    return NextResponse.json(
-      {
-        ok: false,
-        message: `Couldn’t reach the mail provider. Please email ${SITE.email} instead.`,
-      },
-      { status: 502 },
-    );
-  }
+  return NextResponse.json(
+    { ok: false, message: `Couldn’t send right now. Please email ${SITE.email} instead.` },
+    { status: result === "unconfigured" ? 503 : 502 },
+  );
 }

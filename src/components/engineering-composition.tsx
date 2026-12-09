@@ -6,7 +6,7 @@ type PanelId = "frontend" | "api" | "dashboard" | "database" | "integrations";
 
 /**
  * Layered abstract engineering canvas for “Where I Work”.
- * Built from real UI pieces — not a flat background image.
+ * Built from real UI pieces, not a flat background image.
  */
 export function EngineeringComposition() {
   const [active, setActive] = useState<PanelId | null>(null);

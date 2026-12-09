@@ -1,8 +1,9 @@
 import { useId } from "react";
+import "./honey-bee.css";
 
 /**
  * A round, friendly honeybee seen from the side, facing right.
- * Wings flap and eyes blink from CSS (journey.css); the parent tilts and flips it.
+ * Wings flap and eyes blink from CSS (honey-bee.css); the parent sizes and tilts it.
  */
 export function HoneyBee({ className = "" }: { className?: string }) {
   const id = useId().replace(/:/g, "");

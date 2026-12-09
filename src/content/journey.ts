@@ -1,59 +1,65 @@
-export type JourneyMotif = "lab" | "study" | "studio" | "care";
-
 export type JourneyChapter = {
   id: string;
   index: string;
   title: string;
-  place: string;
+  /** The role (or degree), shown beside the photo and under the title. */
+  role: string;
   timeline: string;
-  description: string;
+  /** What I took away from this stop, a few short lines; a stop can have none. */
+  points: string[];
   technologies: string[];
-  motif: JourneyMotif;
+  /** One big word that drifts behind this stop on the line. */
+  word: string;
+  /**
+   * The photo that opens beside this stop, at public/journey/<id>.jpg (or .png
+   * / .webp). `focus` is the point to frame (percent across, percent down) and
+   * `zoom` how far to crop in toward it.
+   */
+  photo: { alt: string; focus: [number, number]; zoom: number };
 };
 
 export const JOURNEY_CHAPTERS: JourneyChapter[] = [
   {
-    id: "biotechnology",
+    id: "thapar",
     index: "01",
-    title: "Biotechnology",
-    place: "Where it began",
-    timeline: "The first chapter",
-    description:
-      "Started in the life sciences — curious about systems, structure, and how complex processes stay coherent.",
-    technologies: ["Life sciences", "Systems thinking", "Structure", "Curiosity"],
-    motif: "lab",
-  },
-  {
-    id: "computer-science",
-    index: "02",
-    title: "Computer Science",
-    place: "Studies",
-    timeline: "The turn toward software",
-    description:
-      "Discovering programming and software engineering — the same curiosity for systems, now shaped into interfaces, data, and products people can use.",
-    technologies: ["TypeScript", "JavaScript", "Algorithms", "APIs", "Systems"],
-    motif: "study",
+    title: "Thapar Institute",
+    role: "B.Tech in Biotechnology, minor in Computer Science",
+    timeline: "2022 - 2026",
+    points: [],
+    technologies: [],
+    word: "CODE",
+    photo: { alt: "Shagun at Thapar Institute", focus: [45, 60], zoom: 1.35 },
   },
   {
     id: "unacademy",
-    index: "03",
-    title: "Unacademy / Airlearn",
-    place: "Product engineering",
-    timeline: "Professional chapter",
-    description:
-      "Building CMS tools, AI-powered dashboards, and production applications — learning how software behaves once people depend on it.",
-    technologies: ["React", "CMS", "Dashboards", "AI tooling", "Production"],
-    motif: "studio",
+    index: "02",
+    title: "Unacademy",
+    role: "Software Developer Intern",
+    timeline: "June - Dec 2025",
+    points: [
+      "Real users find the edge cases you never thought to test",
+      "Good code is code the next person can read without asking you",
+      "Ship small, ask early, and let feedback steer the next version",
+      "Cost and simplicity are features too, not afterthoughts",
+    ],
+    technologies: ["Next.js", "TypeScript", "React", "Go"],
+    word: "PRODUCT",
+    photo: { alt: "Shagun at Unacademy", focus: [20, 35], zoom: 1.25 },
   },
   {
     id: "stance",
-    index: "04",
+    index: "03",
     title: "Stance Health",
-    place: "Full-Stack Developer Intern",
-    timeline: "2026 — Present",
-    description:
-      "Building full-stack products, dashboards, and integrations — connecting interfaces, APIs, and data so healthcare workflows feel clearer.",
-    technologies: ["Next.js", "React", "Node.js", "MongoDB", "APIs"],
-    motif: "care",
+    role: "Full-Stack Developer Intern",
+    timeline: "June 2026 - Present",
+    points: [
+      "In healthcare, a missed message can mean a missed patient, so reliability comes first",
+      "Automate the repetitive work so people can spend their time on care",
+      "Owning a system end to end changes how you think about every layer",
+      "At a startup, you learn fast because there is always a new hat to wear",
+    ],
+    technologies: ["MongoDB", "n8n", "TeleCRM", "React Native", "GraphQL"],
+    word: "HEALTH",
+    photo: { alt: "Shagun at Stance Health", focus: [50, 20], zoom: 1.6 },
   },
 ];

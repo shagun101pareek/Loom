@@ -41,7 +41,7 @@
   border: 0;
 }
 
-/* Name lockup — large stacked display type, huyml-style. */
+/* Name lockup, large stacked display type, huyml-style. */
 .landing-name {
   font-family: var(--font-display), ui-serif, Georgia, serif;
   font-weight: 700;
@@ -49,9 +49,251 @@
   text-transform: uppercase;
   text-align: center;
   /* Sized so a 6-letter line fills the frame like “PHAN” does on huyml. */
-  font-size: clamp(3.5rem, 14vw, 10.5rem);
+  font-size: calc(clamp(3.5rem, 14vw, 10.5rem) * var(--fit, 1));
   line-height: 0.85;
   letter-spacing: -0.04em;
+}
+
+/* Water over the name page (landing-water.tsx). While it runs, the canvas
+   draws the name through the ripples, so the DOM copy steps aside. */
+.landing-water {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.landing-water.is-on {
+  opacity: 1;
+}
+
+html[data-water="on"] .home-doors-overlay .landing-name {
+  color: transparent;
+}
+
+/* Landing lockup details, the name stays the hero; these frame it. */
+.landing-name-last::after {
+  content: "";
+  display: inline-block;
+  width: 0.13em;
+  height: 0.13em;
+  margin-left: 0.04em;
+  border-radius: 50%;
+  background: #ff4d2e;
+}
+
+.landing-meta {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, #171717 62%, transparent);
+  opacity: 0;
+  translate: 0 8px;
+  transition:
+    opacity 0.8s ease calc(var(--i, 0) * 0.12s),
+    translate 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i, 0) * 0.12s);
+}
+
+html[data-home-phase] .landing-meta,
+.landing-fallback .landing-meta {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.landing-frame {
+  position: absolute;
+  inset: clamp(0.9rem, 2.2vw, 1.75rem);
+  border: 1px solid rgba(23, 23, 23, 0.08);
+  pointer-events: none;
+}
+
+.landing-crop {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: #171717;
+  border-style: solid;
+  border-width: 0;
+}
+
+.landing-crop-tl {
+  top: -1px;
+  left: -1px;
+  border-top-width: 1.5px;
+  border-left-width: 1.5px;
+}
+
+.landing-crop-tr {
+  top: -1px;
+  right: -1px;
+  border-top-width: 1.5px;
+  border-right-width: 1.5px;
+}
+
+.landing-crop-bl {
+  bottom: -1px;
+  left: -1px;
+  border-bottom-width: 1.5px;
+  border-left-width: 1.5px;
+}
+
+.landing-crop-br {
+  bottom: -1px;
+  right: -1px;
+  border-bottom-width: 1.5px;
+  border-right-width: 1.5px;
+}
+
+.landing-top,
+.landing-bottom {
+  position: absolute;
+  left: clamp(1.9rem, 4.2vw, 3.5rem);
+  right: clamp(1.9rem, 4.2vw, 3.5rem);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.landing-top {
+  top: clamp(1.9rem, 4vw, 3.2rem);
+}
+
+.landing-bottom {
+  bottom: clamp(1.9rem, 4vw, 3.2rem);
+}
+
+.landing-hello {
+  margin: 0 0 clamp(0.6rem, 1.6vh, 1.1rem);
+  font-family: var(--font-display), ui-serif, Georgia, serif;
+  font-size: clamp(1rem, 1.7vw, 1.5rem);
+  font-style: italic;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #171717;
+}
+
+.landing-role {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin: clamp(1rem, 2.6vh, 1.75rem) 0 0;
+}
+
+.landing-rule {
+  width: clamp(1.5rem, 5vw, 4rem);
+  height: 1px;
+  background: currentColor;
+}
+
+.landing-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.landing-status-dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: #2fb36d;
+  box-shadow: 0 0 0 3px rgba(47, 179, 109, 0.18);
+  animation: landing-pulse 2s ease-in-out infinite;
+}
+
+.landing-scroll {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  display: grid;
+  justify-items: center;
+  gap: 0.55rem;
+  translate: -50% 0;
+  color: #171717;
+}
+
+.landing-scroll-line {
+  position: relative;
+  width: 1px;
+  height: 2.4rem;
+  overflow: hidden;
+  background: rgba(23, 23, 23, 0.15);
+}
+
+.landing-scroll-line::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -40%;
+  width: 100%;
+  height: 40%;
+  background: #ff4d2e;
+  animation: landing-drip 1.8s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+}
+
+.landing-index {
+  display: flex;
+  gap: 1rem;
+}
+
+.landing-index b {
+  font-weight: 400;
+  color: #ff4d2e;
+}
+
+@keyframes landing-pulse {
+  50% {
+    box-shadow: 0 0 0 6px rgba(47, 179, 109, 0.05);
+  }
+}
+
+@keyframes landing-drip {
+  to {
+    top: 100%;
+  }
+}
+
+@media (max-width: 900px) {
+  .landing-top-mid,
+  .landing-index {
+    display: none;
+  }
+
+  .landing-role {
+    gap: 0.6rem;
+    max-width: 19rem;
+    font-size: 0.55rem;
+    line-height: 1.7;
+  }
+
+  .landing-rule {
+    display: none;
+  }
+
+  .landing-bottom {
+    justify-content: flex-start;
+  }
+
+  .landing-scroll {
+    left: auto;
+    right: 0;
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-meta {
+    transition: none;
+  }
+
+  .landing-status-dot,
+  .landing-scroll-line::after {
+    animation: none;
+  }
 }
 
 body {
@@ -210,7 +452,7 @@ html[data-split="open"] body::-webkit-scrollbar {
   height: calc(var(--split-vh, 100dvh) * 2);
 }
 
-/* Locked handoff: no 2× scroll continuum — wheel opens doors then /about */
+/* Locked handoff: no 2× scroll continuum, wheel opens doors then /about */
 .split-track-locked {
   height: var(--split-vh, 100dvh);
 }
@@ -249,7 +491,7 @@ html[data-split="open"] body::-webkit-scrollbar {
   z-index: 0;
 }
 
-/* Work chapters — ivory editorial + layered engineering canvas. */
+/* Work chapters, ivory editorial + layered engineering canvas. */
 :root {
   --work-cream: #f3f0ea;
   --work-ink: #171717;
@@ -1126,3 +1368,15 @@ html[data-split="open"] body::-webkit-scrollbar {
   }
 }
 
+
+/* ── Zoom-proof sizing ─────────────────────────────────────────────
+   On desktop the root size is a fraction of the window (13px at 1710×987,
+   the reference design), so every rem-based size moves in step with the
+   viewport-sized headlines. Browser zoom shrinks the CSS viewport, so the
+   page keeps the same proportions at 90%, 110%, 125%… as at 100%. */
+@media (min-width: 901px) {
+  :root {
+    --fit: 0.8;
+    font-size: max(8px, min(0.7602vw, 1.3171vh));
+  }
+}

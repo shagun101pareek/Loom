@@ -9,7 +9,7 @@ const SKILLS = [
   "Product Engineering",
 ] as const;
 
-/** Present chapter — editorial type + abstract engineering composition. */
+/** Present chapter, editorial type + abstract engineering composition. */
 export function WhereIWorkHero() {
   return (
     <article className="work-chapter">
@@ -53,7 +53,7 @@ export function WhereIWorkHero() {
   );
 }
 
-/** Past chapter — revealed when the present page slides up. */
+/** Past chapter, revealed when the present page slides up. */
 export function WhereIUsedToWork() {
   return (
     <article className="work-chapter work-chapter-past-layout">
@@ -67,7 +67,7 @@ export function WhereIUsedToWork() {
           <span className="block font-medium">Used to Work</span>
         </h2>
         <p className="work-chapter-blurb">
-          Before Stance — learning by shipping, studying systems, and finding the
+          Before Stance: learning by shipping, studying systems, and finding the
           craft in connecting product to code.
         </p>
         <ul className="work-past-list">

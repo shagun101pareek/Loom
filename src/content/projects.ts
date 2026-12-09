@@ -10,218 +10,202 @@ export type Project = {
   category: string;
   year: string;
   summary: string;
+  /** One creative line under the name in the project file: what it does, with some character. */
+  tagline: string;
   description: string;
   problem: string;
   solution: string;
   architecture: string[];
+  /** Optional: only shown when there is something real to say. */
   decisions: string[];
   challenges: string[];
   stack: string[];
-  tone: "light" | "dark";
   accent: string;
   links: ProjectLink[];
+  /** A screenshot at public/projects/…; projects without one show drawn art. */
+  image?: string;
+  /** Still being finished, said only inside the case file. */
+  comingSoon?: boolean;
 };
 
 export const PROJECTS: Project[] = [
   {
-    slug: "forgeflow",
+    slug: "blabberly",
     number: "01",
-    title: "ForgeFlow",
-    category: "AI · Prototyping",
+    title: "Blabberly",
+    category: "Realtime · Chat",
     year: "2026",
-    summary:
-      "An AI-powered platform for generating production-ready interactive UI prototypes from a prompt.",
+    summary: "A real-time chat app: friends, chat rooms, file sharing and read receipts.",
+    tagline: "Say it, and they see it. Chat that moves as fast as your thoughts.",
     description:
-      "ForgeFlow turns natural-language requirements into a structured UI spec, React/CSS output, and a live Sandpack preview — so ideas become interactive prototypes without starting from a blank canvas.",
+      "Blabberly is a messenger built around real people: find someone, send a friend request, and chat in real time, with files, seen receipts and who’s online.",
     problem:
-      "Moving from product intent to a working interface usually means hand-assembling layouts, components, and preview environments before the idea can be felt.",
+      "Most chat demos stop at one shared room. A messenger people would actually use needs accounts, friends, presence and media, all live.",
     solution:
-      "A prompt-to-prototype pipeline: structured UI generation, React codegen, live client-side preview, and project versioning — with optional OpenAI generation or deterministic mock layouts.",
+      "A Next.js client and an Express + Socket.IO server on MongoDB: JWT auth, friend requests and mutual friends, live chat rooms with seen receipts and online status, and file and profile-picture uploads to S3.",
     architecture: [
-      "Next.js + React + Tailwind web app with Sandpack live preview",
-      "Go Fiber API for generation, projects, and auth flows",
-      "PostgreSQL as the system of record; optional Redis for health checks",
-      "CI via GitHub Actions for web typecheck/lint/build and Go vet/tests",
+      "Next.js + React + Tailwind client with socket and user contexts",
+      "Express API with JWT auth and request validation",
+      "Socket.IO for live messages, seen receipts and online status",
+      "MongoDB (Mongoose) for users, friendships, chat rooms and messages",
+      "AWS S3 for file messages and profile pictures",
     ],
-    decisions: [
-      "Keep preview client-side in Sandpack — no separate preview microservice.",
-      "Support mock and OpenAI generation providers behind one interface.",
-      "Store GitHub publish tokens in localStorage on-device rather than on the server.",
-    ],
-    challenges: [
-      "Keeping generated React output coherent across layout types and prompt edits.",
-      "Coordinating a monorepo of web, Go API, and database migrations.",
-    ],
-    stack: [
-      "Next.js",
-      "React",
-      "Tailwind CSS",
-      "Sandpack",
-      "Go",
-      "PostgreSQL",
-      "Redis",
-      "OpenAI",
-    ],
-    tone: "dark",
-    accent: "#8fa892",
+    decisions: [],
+    challenges: [],
+    stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Node.js", "Express", "Socket.IO", "MongoDB", "AWS S3", "JWT"],
+    accent: "#ff6a43",
     links: [
-      {
-        label: "GitHub",
-        href: "https://github.com/shagun101pareek/ForgeFlow",
-      },
+      { label: "Live", href: "https://blabberly-frontend.vercel.app" },
+      { label: "GitHub", href: "https://github.com/shagun101pareek/blabberly-frontend" },
     ],
+    image: "/projects/blabberly.jpg",
   },
   {
-    slug: "netskope",
+    slug: "airlearn",
     number: "02",
-    title: "Netskope",
-    category: "Platform · Inspection",
-    year: "2026",
-    summary:
-      "A website network inspection and API discovery platform using isolated Chromium sessions to capture and inspect network activity.",
+    title: "Airlearn Website",
+    category: "Web · Migration",
+    year: "2025",
+    summary: "Airlearn’s website, moved from Framer to Next.js at Unacademy.",
+    tagline: "Same website, brand new engine: out of a no-code box and into real code.",
     description:
-      "Netskope runs authenticated scans through a headless Chromium worker, correlates Chrome DevTools Protocol events, classifies requests, and surfaces waterfalls, analytics, and exports in a Next.js inspector.",
+      "Airlearn is Unacademy’s language-learning app. I moved its website off Framer and onto a Next.js codebase the team owns.",
     problem:
-      "Understanding what a site actually requests — APIs, timings, failures, redirects — is hard without a controlled, inspectable capture environment.",
+      "The site lived in Framer: a $720-a-year subscription, and every change went through a no-code editor.",
     solution:
-      "Queue-driven scans that launch isolated Chromium contexts, capture CDP network events with redacted headers and timings, then present request classes, analytics, comparisons, and CSV/JSON export.",
+      "Rebuilt the site in Next.js: the same pages, now in code the team can review, version and deploy like the rest of its products, with no subscription.",
     architecture: [
-      "Next.js inspector with auth, scan list, waterfall, and analytics charts",
-      "Fastify API for auth, scan admission, analytics, and event streams",
-      "BullMQ worker launching headless Chromium with per-scan browser contexts",
-      "PostgreSQL + Prisma for users, scans, requests, responses, and timings",
-      "Redis for worker liveness and rate limiting",
+      "Next.js pages rebuilt from the Framer site",
+      "Version-controlled and deployed like any other app",
     ],
-    decisions: [
-      "Separate API and worker processes; worker liveness is a Redis heartbeat.",
-      "Isolate scans with a new browser context — not a new browser per job.",
-      "Never store response bodies; redact sensitive headers before insert.",
-      "Reject non-public destinations before a scan row is written.",
-    ],
-    challenges: [
-      "Correlating concurrent CDP events and redirect hops without inventing data.",
-      "Keeping timing columns honest — unavailable marks stay null, measured zeros stay zero.",
-      "Streaming scan status when EventSource cannot carry a bearer token.",
-    ],
-    stack: [
-      "Next.js",
-      "React",
-      "TypeScript",
-      "Fastify",
-      "Playwright",
-      "PostgreSQL",
-      "Prisma",
-      "Redis",
-      "BullMQ",
-      "Docker",
-    ],
-    tone: "light",
-    accent: "#d9a8a2",
-    links: [
-      {
-        label: "GitHub",
-        href: "https://github.com/shagun101pareek/Netskope",
-      },
-    ],
-  },
-  {
-    slug: "motionplay",
-    number: "03",
-    title: "MotionPlay",
-    category: "Realtime · Play",
-    year: "2026",
-    summary:
-      "A real-time multiplayer table-tennis game controlled through a phone browser — nothing to install.",
-    description:
-      "MotionPlay turns a phone into a wireless controller for a table-tennis match running in a laptop browser. The laptop owns the table and simulation; the phone only sends a normalized racket position over Socket.IO.",
-    problem:
-      "Phone-as-controller games usually demand apps or brittle pairing. MotionPlay needed same-Wi-Fi play through ordinary browsers.",
-    solution:
-      "A Next.js lobby and Phaser table on the laptop, a mobile controller page on the phone, and an Express + Socket.IO room server that validates, rate-limits, and relays input.",
-    architecture: [
-      "apps/web — Next.js lobby, Phaser table, mobile controller",
-      "apps/server — Express + Socket.IO room management",
-      "packages/shared — event names, payload types, motion math",
-      "In-memory room store with an interface ready for Redis later",
-    ],
-    decisions: [
-      "React does not re-render on animation frames — Phaser reads an input store directly.",
-      "Normalize phone motion/touch to −1…1 before the server relays it.",
-      "QR pairing encodes a LAN-reachable origin so phones never hit the laptop's localhost.",
-    ],
-    challenges: [
-      "Keeping gameplay smooth while socket input arrives from a separate device.",
-      "Graceful reconnects when the laptop or phone briefly drops.",
-    ],
-    stack: [
-      "Next.js",
-      "React",
-      "Phaser",
-      "Express",
-      "Socket.IO",
-      "TypeScript",
-    ],
-    tone: "dark",
-    accent: "#9a9a7c",
-    links: [
-      {
-        label: "GitHub",
-        href: "https://github.com/shagun101pareek/MotionPlay",
-      },
-    ],
+    decisions: [],
+    challenges: [],
+    stack: ["Next.js", "React", "TypeScript"],
+    accent: "#f0b44c",
+    links: [{ label: "Live", href: "https://airlearn.com" }],
+    image: "/projects/airlearn.jpg",
   },
   {
     slug: "store-rating-platform",
-    number: "04",
+    number: "03",
     title: "Store Rating Platform",
     category: "Full-stack · Product",
     year: "2026",
-    summary:
-      "A full-stack store review application with role-based access for admins, customers, and store owners.",
+    summary: "A store review app with separate roles for admins, customers and store owners.",
+    tagline: "Every store gets a scorecard, and every opinion gets a seat at the table.",
     description:
-      "Users browse stores, submit 1–5 star ratings, and manage accounts from a single login. Admins oversee users and stores; owners see average ratings and customer reviews.",
+      "Users browse stores, rate them 1–5 and manage their account from one login. Admins oversee users and stores; owners see their average rating and reviews.",
     problem:
-      "Store discovery and feedback needed clear roles — admin, customer, and owner — without fragmenting into separate apps.",
+      "Store discovery and feedback needed clear roles (admin, customer and owner) without splitting into separate apps.",
     solution:
-      "A React + TypeScript client with an Express API, Prisma, and PostgreSQL. JWT auth and role middleware guard admin, user, and owner routes under one REST surface.",
+      "A React + TypeScript client with an Express API, Prisma and PostgreSQL. JWT auth and role middleware guard admin, user and owner routes under one REST API.",
     architecture: [
-      "React 19 + Vite + Tailwind client",
-      "Express.js API with JWT + bcrypt authentication",
-      "PostgreSQL via Prisma with users, stores, and ratings",
-      "Deployed with Vercel (client) and Railway (API)",
+      "React + Vite + Tailwind client",
+      "Express API with JWT + bcrypt authentication",
+      "PostgreSQL via Prisma: users, stores and ratings",
+      "Client on Vercel, API on Railway",
     ],
     decisions: [
-      "One login flow with role-based middleware instead of separate portals.",
-      "Unique rating constraint per user–store pair so updates replace, not duplicate.",
-      "Owners manage store profile and photo while reading aggregated feedback.",
+      "One login with role-based middleware instead of separate portals.",
+      "One rating per user per store, so a new rating replaces the old one.",
     ],
-    challenges: [
-      "Keeping admin filters, owner dashboards, and user rating flows aligned on one schema.",
-      "Coordinating client and API deployments across Vercel and Railway.",
-    ],
-    stack: [
-      "React",
-      "TypeScript",
-      "Vite",
-      "Tailwind CSS",
-      "Node.js",
-      "Express",
-      "Prisma",
-      "PostgreSQL",
-      "JWT",
-    ],
-    tone: "light",
-    accent: "#b69a80",
+    challenges: ["Keeping admin, owner and customer views consistent on one schema."],
+    stack: ["React", "TypeScript", "Vite", "Tailwind CSS", "Express", "Prisma", "PostgreSQL", "JWT"],
+    accent: "#a3bba1",
     links: [
-      {
-        label: "GitHub",
-        href: "https://github.com/shagun101pareek/store-rating-platform",
-      },
-      {
-        label: "Live demo",
-        href: "https://store-rating-platform-mu.vercel.app",
-      },
+      { label: "Live", href: "https://store-rating-platform-mu.vercel.app" },
+      { label: "GitHub", href: "https://github.com/shagun101pareek/store-rating-platform" },
     ],
+    image: "/projects/store-rating-platform.jpg",
+  },
+  {
+    slug: "netskope",
+    number: "04",
+    title: "Netskope",
+    category: "Platform · Inspection",
+    year: "2026",
+    summary: "A website inspection platform that captures and analyses a page’s network traffic.",
+    tagline: "Open any website and watch everything it quietly whispers to the network.",
+    description:
+      "Netskope scans public URLs in isolated Chromium environments, capturing 130+ network requests per scan with timings, redirects and request metadata.",
+    problem:
+      "Seeing what a site actually requests (APIs, timings, failures, redirects) is hard without a controlled, inspectable environment.",
+    solution:
+      "An asynchronous scanning pipeline: Fastify admits scans, Redis queues them, and Chromium workers capture 30+ attributes per request, with sensitive headers redacted.",
+    architecture: [
+      "Next.js inspector: scans, request waterfall and analytics",
+      "Fastify API for auth, scan admission and results",
+      "Redis-queued Chromium workers, 5 scans in parallel",
+      "PostgreSQL for scans, requests and timings",
+    ],
+    decisions: [
+      "A fresh browser context per scan, not a fresh browser.",
+      "Never store response bodies; redact sensitive headers first.",
+    ],
+    challenges: ["Correlating concurrent network events and redirect chains accurately."],
+    stack: ["Next.js", "TypeScript", "Fastify", "Node.js", "Redis", "Chromium", "PostgreSQL"],
+    accent: "#d9a39b",
+    links: [{ label: "GitHub", href: "https://github.com/shagun101pareek/Netskope" }],
+    comingSoon: true,
+  },
+  {
+    slug: "forgeflow",
+    number: "05",
+    title: "ForgeFlow",
+    category: "AI · Prototyping",
+    year: "2026",
+    summary: "Describe an app in plain words; get a multi-page, clickable React prototype.",
+    tagline: "Type an idea, get an app you can click. From prompt to prototype in one go.",
+    description:
+      "ForgeFlow turns a prompt into a structured spec, then into a multi-page React app you can click through live, refine in plain words and push to GitHub.",
+    problem:
+      "Going from an idea to something you can click usually means hand-building layouts, components and a preview setup first.",
+    solution:
+      "An AI prompt-to-code pipeline with a full project workspace: JWT auth, saved projects, up to 3 pages per generation, and Sandpack previews with 8+ reusable section types.",
+    architecture: [
+      "Next.js + React + TypeScript workspace with Sandpack live preview",
+      "Go Fiber API for generation, projects and auth",
+      "PostgreSQL for users and projects",
+      "OpenAI for the prompt → spec → React pipeline",
+    ],
+    decisions: [
+      "Preview runs in the browser with Sandpack, no preview servers.",
+      "Generation goes through a structured spec, not straight to code.",
+    ],
+    challenges: ["Keeping generated multi-page apps coherent across prompt edits."],
+    stack: ["Next.js", "React", "TypeScript", "Go", "PostgreSQL", "OpenAI", "Sandpack"],
+    accent: "#c8bfae",
+    links: [
+      { label: "Live", href: "https://forge-flow-tau.vercel.app" },
+      { label: "GitHub", href: "https://github.com/shagun101pareek/ForgeFlow" },
+    ],
+    image: "/projects/forgeflow.jpg",
+  },
+  {
+    slug: "motionplay",
+    number: "06",
+    title: "MotionPlay",
+    category: "Realtime · Games",
+    year: "2026",
+    summary: "Multiplayer games you play with your phone as a motion controller.",
+    tagline: "Your phone is the controller. Tilt it, swing it, and play together on one screen.",
+    description:
+      "MotionPlay turns smartphones into wireless motion controllers: scan a QR code to pair, then play 10+ games together on a shared screen.",
+    problem:
+      "Phone-as-controller games usually need an app install or fiddly pairing. MotionPlay works in any phone browser.",
+    solution:
+      "QR pairing, low-latency Socket.IO rooms for up to 50 players, and a motion engine that turns 3-axis phone orientation into game input, with calibration and gesture mapping per game.",
+    architecture: [
+      "Next.js lobby and Phaser / Three.js games on the shared screen",
+      "Mobile controller page reading device orientation",
+      "Express + Socket.IO server for rooms, sessions and live input",
+    ],
+    decisions: ["Normalise phone motion before it leaves the device, so every game reads the same input."],
+    challenges: ["Keeping play smooth when input comes from a separate device over Wi-Fi."],
+    stack: ["Next.js", "React", "Phaser", "Three.js", "Node.js", "Express", "Socket.IO"],
+    accent: "#9fb0c2",
+    links: [{ label: "GitHub", href: "https://github.com/shagun101pareek/MotionPlay" }],
+    comingSoon: true,
   },
 ];
 

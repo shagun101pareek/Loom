@@ -114,7 +114,7 @@ export const STACK_ITEMS: StackItem[] = [
     id: "go",
     name: "Go",
     category: "backend",
-    blurb: "Typed services — used in ForgeFlow’s Fiber API.",
+    blurb: "Typed services, used in ForgeFlow’s Fiber API.",
     related: ["postgresql", "rest", "docker"],
   },
   {
@@ -245,35 +245,78 @@ export const STACK_ITEMS: StackItem[] = [
   },
 ];
 
-export const BUILD_FLOW = [
+export type BuildLayer = {
+  id: string;
+  label: string;
+  /** Painted on the container, two short lines. */
+  crate: [string, string];
+  detail: string;
+  tools: string[];
+  /** Layers this one talks to, the system, not the list. */
+  links: string[];
+  color: string;
+  ink: string;
+};
+
+export const BUILD_FLOW: BuildLayer[] = [
   {
     id: "frontend",
     label: "Frontend",
-    detail: "Interfaces people feel — React, Next.js, typography, motion.",
-  },
-  {
-    id: "apis",
-    label: "APIs",
-    detail: "Contracts between clients and services — REST, auth, validation.",
+    crate: ["FRONT", "END"],
+    detail: "Interfaces people use every day.",
+    tools: ["React.js", "Next.js", "React Native", "HTML5", "CSS3", "Tailwind CSS", "Redux Toolkit"],
+    links: [],
+    color: "#ff6a43",
+    ink: "#141217",
   },
   {
     id: "backend",
     label: "Backend",
-    detail: "Business logic in Node, Express, Go, and realtime workers.",
+    crate: ["BACK", "END"],
+    detail: "APIs, auth and real-time services.",
+    tools: ["Node.js", "Express.js", "Go", "RESTful APIs", "WebSockets", "JWT Authentication", "Prisma ORM", "GraphQL"],
+    links: [],
+    color: "#f0b44c",
+    ink: "#141217",
   },
   {
-    id: "data",
-    label: "Data",
-    detail: "PostgreSQL, MongoDB, Redis, Prisma — persistence with intent.",
+    id: "databases",
+    label: "Databases",
+    crate: ["DATA", "BASES"],
+    detail: "Where the data lives and gets queried.",
+    tools: ["MongoDB", "PostgreSQL", "MySQL", "SQLite"],
+    links: [],
+    color: "#a3bba1",
+    ink: "#141217",
   },
   {
-    id: "infra",
-    label: "Infrastructure",
-    detail: "Git, Docker, Vercel, Railway, AWS — the path to production.",
+    id: "devops",
+    label: "DevOps & Cloud",
+    crate: ["DEVOPS", "& CLOUD"],
+    detail: "Shipping, hosting and keeping it running.",
+    tools: ["Git", "GitHub", "GitHub Actions", "Docker", "Linux", "AWS", "Firebase", "CI/CD"],
+    links: [],
+    color: "#ece3d2",
+    ink: "#141217",
   },
   {
-    id: "product",
-    label: "Product",
-    detail: "Systems thinking that keeps engineering close to experience.",
+    id: "tools",
+    label: "Tools & Integrations",
+    crate: ["TOOLS &", "INTEGRATIONS"],
+    detail: "Automation, messaging and mobile tooling.",
+    tools: ["n8n", "TeleCRM", "Interakt WhatsApp API", "Android Studio", "Expo", "Sandpack"],
+    links: [],
+    color: "#d9a39b",
+    ink: "#141217",
   },
-] as const;
+  {
+    id: "ai",
+    label: "AI & Data",
+    crate: ["AI &", "DATA"],
+    detail: "LLM workflows and structured data.",
+    tools: ["OpenAI APIs", "Gemini APIs", "MCP", "Prompt Engineering", "LLM Workflows", "Structured Data Processing"],
+    links: [],
+    color: "#c8bfae",
+    ink: "#141217",
+  },
+];

@@ -29,7 +29,7 @@
   display: flex;
   justify-content: center;
   font-family: var(--font-display-condensed), Impact, "Arial Narrow", sans-serif;
-  font-size: clamp(5.75rem, 23vw, 21rem);
+  font-size: calc(clamp(5.75rem, 23vw, 21rem) * var(--fit, 1));
   line-height: 0.82;
   letter-spacing: -0.02em;
   text-transform: uppercase;
@@ -143,7 +143,18 @@
   background: color-mix(in srgb, var(--site-cream) 82%, transparent);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid transparent;
-  transition: border-color 0.25s ease, background 0.25s ease;
+  transition:
+    border-color 0.25s ease,
+    background 0.25s ease,
+    transform 0.6s cubic-bezier(0.76, 0, 0.24, 1),
+    opacity 0.4s ease;
+}
+
+/* Tucked away on the About cover; slides back in on the next chapter. */
+.site-nav.is-tucked {
+  transform: translateY(-110%);
+  opacity: 0;
+  pointer-events: none;
 }
 
 .site-nav.is-scrolled {
@@ -463,7 +474,7 @@
   }
 }
 
-/* ── About — editorial magazine cover ──────────────────────────── */
+/* ── About, editorial magazine cover ──────────────────────────── */
 .about-page {
   --about-cover-bg: #1a1a1a;
   --about-ivory: #e8e4de;
@@ -487,7 +498,7 @@
 
 .about-cover-top {
   position: absolute;
-  top: 5.15rem;
+  top: 2.2rem;
   left: 5%;
   right: 5%;
   z-index: 5;
@@ -518,6 +529,39 @@
   letter-spacing: 0.08em;
   opacity: 0.9;
   transition: opacity 0.2s ease, transform 0.25s ease;
+}
+
+/* Résumé, opens the PDF in a new tab. */
+.about-resume {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 1.15rem;
+  border: 1px solid color-mix(in srgb, var(--about-ivory) 35%, transparent);
+  border-radius: 999px;
+  color: var(--about-ivory);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.about-resume-dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: #ff4d2e;
+  box-shadow: 0 0 10px #ff4d2e;
+}
+
+.about-resume:hover,
+.about-resume:focus-visible {
+  background: var(--about-ivory);
+  color: var(--about-cover-bg);
+  border-color: var(--about-ivory);
+  outline: none;
 }
 
 @media (hover: hover) {
@@ -578,7 +622,7 @@
   will-change: transform;
 }
 
-/* Your cutout — centered over type, flush to bottom */
+/* Your cutout, centered over type, flush to bottom */
 .about-cover-portrait-slot {
   position: absolute;
   left: 50%;
@@ -612,8 +656,8 @@
   -webkit-user-drag: none;
 }
 
-/* Large desktop — keep portrait as the dominant center mass */
-@media (min-width: 1600px) {
+/* Desktop: keep the portrait as the dominant center mass */
+@media (min-width: 901px) {
   .about-cover-title {
     top: 35%;
   }
@@ -670,7 +714,7 @@
   opacity: 0.75;
 }
 
-/* Side intros — mid band beside the portrait (empty gutters under ABOUT ME) */
+/* Side intros, mid band beside the portrait (empty gutters under ABOUT ME) */
 .about-cover-bottom {
   position: absolute;
   inset: 0;
@@ -2267,5 +2311,60 @@
 
   .page-veil {
     display: none;
+  }
+}
+
+/* About blurbs: either side of the portrait, bigger and easier to read. */
+@media (min-width: 761px) {
+  .about-slide .about-cover-bottom {
+    transform: none;
+  }
+
+  /* Lined up with the ABOUT ME lettering (edges measured in about-view.tsx). */
+  .about-slide .about-cover-blurb {
+    top: 57%;
+    width: min(21rem, 20vw);
+    max-width: none;
+    transform: none;
+  }
+
+  .about-slide .about-cover-blurb-left {
+    left: var(--title-left, 5%);
+    right: auto;
+  }
+
+  .about-slide .about-cover-blurb-right {
+    left: auto;
+    right: var(--title-right, 5%);
+    text-align: right;
+  }
+
+  .about-slide .about-cover-blurb-label {
+    font-size: 0.7rem;
+  }
+
+  .about-slide .about-cover-blurb-lead {
+    margin-bottom: 0.8rem;
+    font-family: var(--font-display), ui-serif, Georgia, serif;
+    font-size: clamp(1.6rem, 2.2vw, 2.1rem);
+    font-style: italic;
+    font-weight: 400;
+    color: var(--about-ivory);
+  }
+
+  .about-slide .about-cover-blurb p:not(.about-cover-blurb-label):not(.about-cover-blurb-lead) {
+    font-size: clamp(1.05rem, 1.2vw, 1.2rem);
+    line-height: 1.6;
+    color: color-mix(in srgb, var(--about-ivory) 82%, transparent);
+  }
+}
+
+/* Desktop portrait, sized with everything else. */
+@media (min-width: 901px) {
+  .about-slide .about-cover-portrait-slot {
+    width: 32vw;
+    max-width: 34rem;
+    height: 80vh;
+    max-height: 56rem;
   }
 }

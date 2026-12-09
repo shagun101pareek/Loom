@@ -1,4 +1,4 @@
-/* Contact — the closing poster. */
+/* Contact, the closing poster. */
 
 .ct {
   --ct-bg: #121114;
@@ -10,8 +10,7 @@
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   height: 100%;
-  padding: calc(4.25rem + clamp(0.75rem, 3vh, 2rem)) max(clamp(1.25rem, 5vw, 4.5rem), 8.5rem) 0
-    clamp(1.25rem, 5vw, 4.5rem);
+  padding: calc(1.25rem + clamp(0.75rem, 3vh, 2rem)) clamp(1.25rem, 5vw, 4.5rem) 0;
   overflow: hidden;
   background: var(--ct-bg);
   color: var(--ct-ink);
@@ -57,18 +56,23 @@
 
 .ct-marquee-track span {
   font-family: var(--font-display-heavy), "Arial Black", sans-serif;
-  font-size: clamp(4rem, 13vw, 12rem);
+  font-size: calc(clamp(4rem, 13vw, 12rem) * var(--fit, 1));
   line-height: 1;
   white-space: nowrap;
   color: transparent;
-  -webkit-text-stroke: 1px rgba(244, 241, 234, 0.07);
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--ct-ink) 7%, transparent);
 }
 
 .ct-main {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  /* Say hello on the left; one card on the right for a note or feedback. */
+  grid-template-columns: minmax(0, 36rem) minmax(0, 34rem);
+  justify-content: space-between;
   align-items: center;
-  gap: clamp(1.5rem, 5vw, 4.5rem);
+  gap: clamp(2rem, 6vw, 7rem);
+  width: 100%;
+  max-width: 84rem;
+  margin-inline: auto;
   min-height: 0;
 }
 
@@ -104,7 +108,7 @@
   margin: 0;
   font-family: var(--font-display-heavy), "Arial Black", Impact, sans-serif;
   font-weight: 400;
-  font-size: clamp(2.4rem, min(6.2vw, 10.5vh), 7rem);
+  font-size: calc(clamp(2.2rem, min(3.9vw, 9vh), 4.8rem) * var(--fit, 1));
   line-height: 0.92;
   letter-spacing: -0.02em;
 }
@@ -179,9 +183,9 @@
   gap: 1rem;
   max-width: 100%;
   padding: 0.85rem 0.9rem 0.85rem 1.3rem;
-  border: 1px solid rgba(244, 241, 234, 0.18);
+  border: 1px solid color-mix(in srgb, var(--ct-ink) 18%, transparent);
   border-radius: 999px;
-  background: rgba(244, 241, 234, 0.04);
+  background: color-mix(in srgb, var(--ct-ink) 4%, transparent);
   color: var(--ct-ink);
   cursor: pointer;
   transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.25s ease, background 0.25s ease;
@@ -230,7 +234,7 @@
   display: inline-flex;
   gap: 0.45rem;
   padding: 0.65rem 1.05rem;
-  border: 1px solid rgba(244, 241, 234, 0.2);
+  border: 1px solid color-mix(in srgb, var(--ct-ink) 20%, transparent);
   border-radius: 999px;
   color: var(--ct-ink);
   font-family: var(--font-geist-mono), ui-monospace, monospace;
@@ -262,9 +266,9 @@
 
 .ct-form-card {
   padding: clamp(1.1rem, 3.5vh, 2rem) clamp(1.1rem, 2.4vw, 2rem);
-  border: 1px solid rgba(244, 241, 234, 0.12);
+  border: 1px solid color-mix(in srgb, var(--ct-ink) 12%, transparent);
   border-radius: 1.4rem;
-  background: rgba(244, 241, 234, 0.035);
+  background: color-mix(in srgb, var(--ct-ink) 3.5%, transparent);
   backdrop-filter: blur(14px);
   box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.8);
 }
@@ -293,12 +297,12 @@
 .ct .contact-field input,
 .ct .contact-field textarea {
   color: var(--ct-ink);
-  border-bottom-color: rgba(244, 241, 234, 0.2);
+  border-bottom-color: color-mix(in srgb, var(--ct-ink) 20%, transparent);
 }
 
 .ct .contact-field input::placeholder,
 .ct .contact-field textarea::placeholder {
-  color: rgba(244, 241, 234, 0.3);
+  color: color-mix(in srgb, var(--ct-ink) 30%, transparent);
 }
 
 .ct .contact-field input:focus,
@@ -339,7 +343,7 @@
   gap: 0.5rem 1.5rem;
   margin-top: clamp(1rem, 3vh, 1.75rem);
   padding: 1rem 0 clamp(1rem, 3vh, 1.5rem);
-  border-top: 1px solid rgba(244, 241, 234, 0.1);
+  border-top: 1px solid color-mix(in srgb, var(--ct-ink) 10%, transparent);
   font-family: var(--font-geist-mono), ui-monospace, monospace;
   font-size: 0.56rem;
   letter-spacing: 0.14em;
@@ -479,5 +483,374 @@
   .ct *,
   .ct *::before {
     animation: none !important;
+  }
+}
+
+/* ---------- Feedback card ---------- */
+
+.fb-card {
+  position: relative;
+  display: grid;
+  gap: 0.85rem;
+  padding: clamp(1.1rem, 3vh, 1.6rem) clamp(1rem, 1.8vw, 1.5rem);
+  border: 1px dashed color-mix(in srgb, var(--ct-ink) 28%, transparent);
+  border-radius: 1.4rem;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(240, 180, 76, 0.14), transparent 55%),
+    color-mix(in srgb, var(--ct-ink) 3%, transparent);
+  rotate: 1.2deg;
+  transition: rotate 0.4s ease;
+}
+
+.fb-card:hover,
+.fb-card:focus-within {
+  rotate: 0deg;
+}
+
+.fb-title {
+  margin: 0;
+  font-family: var(--font-display), ui-serif, Georgia, serif;
+  font-size: 1.5rem;
+  font-style: italic;
+}
+
+.fb-sub {
+  margin: -0.4rem 0 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: color-mix(in srgb, var(--ct-ink) 65%, transparent);
+}
+
+.fb-moods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.fb-mood {
+  padding: 0.45rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--ct-ink) 22%, transparent);
+  border-radius: 999px;
+  background: none;
+  color: var(--ct-ink);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.fb-mood:hover {
+  border-color: #f0b44c;
+}
+
+.fb-mood.is-on {
+  background: #f0b44c;
+  border-color: #f0b44c;
+  color: #141217;
+  transform: translateY(-2px);
+}
+
+.fb-field {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.fb-field span {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--ct-ink) 55%, transparent);
+}
+
+.fb-field textarea,
+.fb-field input {
+  width: 100%;
+  padding: 0.45rem 0;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--ct-ink) 20%, transparent);
+  background: none;
+  color: var(--ct-ink);
+  font: inherit;
+  font-size: 0.85rem;
+  resize: none;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.fb-field textarea:focus,
+.fb-field input:focus {
+  border-bottom-color: #f0b44c;
+}
+
+.fb-actions {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.fb-send {
+  justify-self: start;
+  padding: 0.7rem 1.1rem;
+  border: 1px solid #f0b44c;
+  border-radius: 999px;
+  background: none;
+  color: #f0b44c;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.fb-send:hover,
+.fb-send:focus-visible {
+  background: #f0b44c;
+  color: #141217;
+  outline: none;
+}
+
+.fb-send:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.fb-error {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: #ff8a6b;
+}
+
+/* After sending: a thank-you in its place. */
+.fb-card.is-sent {
+  justify-items: start;
+  rotate: -1deg;
+  animation: fb-in 0.5s cubic-bezier(0.25, 1.3, 0.4, 1) both;
+}
+
+.fb-thanks-mark {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  margin: 0;
+  border-radius: 50%;
+  background: #f0b44c;
+  color: #141217;
+  font-size: 1.1rem;
+}
+
+.fb-thanks-title {
+  margin: 0;
+  font-family: var(--font-display), ui-serif, Georgia, serif;
+  font-size: 1.6rem;
+  font-style: italic;
+}
+
+.fb-thanks-text {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--ct-ink) 75%, transparent);
+}
+
+.fb-again {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #f0b44c;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+  cursor: pointer;
+}
+
+@keyframes fb-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(10px);
+  }
+}
+
+/* Narrower screens: two columns (or one), feedback below; the page scrolls. */
+@media (max-width: 1100px) {
+  .ct {
+    display: block;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: 5rem;
+  }
+
+  .ct-main {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+@media (max-width: 900px) {
+  .ct-main {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fb-card,
+  .fb-card.is-sent {
+    rotate: none;
+    animation: none;
+  }
+}
+
+/* Three columns: keep the address on one line. */
+.ct-email-addr {
+  font-size: clamp(0.95rem, 1.45vw, 1.35rem);
+  white-space: nowrap;
+}
+
+/* ---------- One card, two tabs: a note or feedback ---------- */
+
+.ct-panel {
+  position: relative;
+  display: grid;
+  gap: 1.4rem;
+  padding: clamp(1.1rem, 3vh, 1.75rem) clamp(1.1rem, 2.2vw, 2rem) clamp(1.3rem, 3.4vh, 2rem);
+  border: 1px solid color-mix(in srgb, var(--ct-ink) 12%, transparent);
+  border-radius: 1.6rem;
+  background:
+    radial-gradient(circle at 100% 0%, var(--ct-tint), transparent 55%),
+    color-mix(in srgb, var(--ct-ink) 3.5%, transparent);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.85);
+  --ct-tint: rgba(255, 77, 46, 0.12);
+  --ct-accent: var(--ct-red);
+}
+
+.ct-panel.is-feedback {
+  --ct-tint: rgba(240, 180, 76, 0.14);
+  --ct-accent: #f0b44c;
+}
+
+.ct-tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 0.3rem;
+  border: 1px solid color-mix(in srgb, var(--ct-ink) 12%, transparent);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.ct-tabs-pill {
+  position: absolute;
+  top: 0.3rem;
+  bottom: 0.3rem;
+  left: 0.3rem;
+  width: calc(50% - 0.3rem);
+  border-radius: 999px;
+  background: var(--ct-accent);
+  transition: translate 0.45s cubic-bezier(0.3, 1.3, 0.5, 1), background 0.3s ease;
+}
+
+.ct-panel.is-feedback .ct-tabs-pill {
+  translate: 100% 0;
+}
+
+.ct-tabs button {
+  position: relative;
+  z-index: 1;
+  padding: 0.7rem 0.5rem;
+  border: 0;
+  background: none;
+  color: color-mix(in srgb, var(--ct-ink) 65%, transparent);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.66rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.25s ease;
+}
+
+.ct-tabs button[aria-selected="true"] {
+  color: #141217;
+}
+
+.ct-tabs button:focus-visible {
+  outline: 2px solid var(--ct-ink);
+  outline-offset: 2px;
+  border-radius: 999px;
+}
+
+.ct-panes {
+  display: grid;
+}
+
+.ct-pane {
+  grid-area: 1 / 1;
+  align-self: start;
+  transition: opacity 0.35s ease, translate 0.45s cubic-bezier(0.25, 1, 0.4, 1);
+}
+
+.ct-pane[inert] {
+  opacity: 0;
+  translate: 0 10px;
+  pointer-events: none;
+}
+
+.ct-pane-lede {
+  margin: 0 0 1.2rem;
+  font-family: var(--font-display), ui-serif, Georgia, serif;
+  font-size: clamp(1.15rem, 1.4vw, 1.35rem);
+  font-style: italic;
+  line-height: 1.35;
+  color: color-mix(in srgb, var(--ct-ink) 85%, transparent);
+}
+
+/* The feedback form sits flat inside the card. */
+.ct-panel .fb-card {
+  padding: 0;
+  border: 0;
+  background: none;
+  rotate: none;
+}
+
+.ct-panel .fb-sub {
+  margin: 0 0 0.2rem;
+  font-family: var(--font-display), ui-serif, Georgia, serif;
+  font-size: clamp(1.15rem, 1.4vw, 1.35rem);
+  font-style: italic;
+  line-height: 1.35;
+  color: color-mix(in srgb, var(--ct-ink) 85%, transparent);
+}
+
+.ct-panel .fb-card.is-sent {
+  rotate: none;
+}
+
+/* When the mail service can't deliver: the note, ready in their email app. */
+.ct .contact-feedback .is-fallback,
+.fb-error.is-fallback {
+  color: color-mix(in srgb, var(--ct-ink) 80%, transparent);
+  line-height: 1.5;
+}
+
+.ct .is-fallback a {
+  color: var(--ct-accent, #f0b44c);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+@media (max-width: 900px) {
+  .ct-panel {
+    padding: 0.9rem 1rem 1.1rem;
+    gap: 1rem;
+  }
+
+  .ct-pane-lede {
+    display: none;
   }
 }

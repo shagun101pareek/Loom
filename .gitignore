@@ -30,12 +30,17 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# env files — never commit real keys (.env, .env.local, .env.production, …)
 .env*
+.env*.local
 
-# Private about media (keep locally, don't publish)
+# Personal photos and documents. Kept on this machine only.
+# The site already falls back when these files are missing.
 /public/about/*
 !/public/about/.gitkeep
+/public/journey/*
+!/public/journey/.gitkeep
+/public/resume/
 
 # vercel
 .vercel

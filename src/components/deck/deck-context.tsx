@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useRef } from "react";
 
 /**
- * A slide can take over input before the deck moves on — the Journey uses this
+ * A slide can take over input before the deck moves on, the Journey uses this
  * to turn the wheel into the bee's flight. Each handler returns true when it
  * used the input, false to let the deck change slide.
  */

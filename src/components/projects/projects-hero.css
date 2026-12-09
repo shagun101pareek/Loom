@@ -1,16 +1,15 @@
-/* Projects opener — loud poster hero on near-black. */
+/* Projects opener, loud poster hero on near-black. */
 
 .ph {
   --ph-bg: #121114;
   --ph-ink: #f4f1ea;
   --ph-red: #ff4d2e;
   --ph-tape: #f6d33c;
-  --ph-p: 0;
   position: relative;
   height: 100%;
   overflow: hidden;
   background:
-    radial-gradient(ellipse at 50% 45%, #1f1d22 0%, transparent 62%),
+    radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--ph-ink) 7%, var(--ph-bg)) 0%, transparent 62%),
     var(--ph-bg);
   color: var(--ph-ink);
   isolation: isolate;
@@ -51,7 +50,7 @@
 }
 
 .ph-meta-tl {
-  top: calc(4.25rem + 1.25rem);
+  top: calc(1.25rem + 1.25rem);
   left: clamp(1.25rem, 3vw, 2.5rem);
 }
 
@@ -71,7 +70,6 @@
   border: 0;
   background: none;
   cursor: pointer;
-  opacity: calc(1 - var(--ph-p));
   transition: color 0.2s ease;
 }
 
@@ -111,7 +109,7 @@
   margin: 0;
   font-family: var(--font-display-heavy), "Arial Black", Impact, sans-serif;
   font-weight: 400;
-  font-size: clamp(2.6rem, min(8.6vw, 15vh), 9.5rem);
+  font-size: calc(clamp(2.6rem, min(8.6vw, 15vh), 9.5rem) * var(--fit, 1));
   line-height: 0.9;
   letter-spacing: -0.02em;
   text-shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
@@ -269,7 +267,7 @@
   opacity: 0.6;
 }
 
-/* ForgeFlow — prompt to UI */
+/* ForgeFlow, prompt to UI */
 .ph-art-forge {
   background: linear-gradient(160deg, #2c3a31, #161c18);
   color: #e9f1ea;
@@ -328,7 +326,7 @@
   animation-delay: -1.8s;
 }
 
-/* Netskope — request waterfall */
+/* Netskope, request waterfall */
 .ph-art-net {
   background: linear-gradient(160deg, #f6e6e2, #e8cbc4);
   color: #2a1f1d;
@@ -366,7 +364,7 @@
   animation-delay: 0.3s;
 }
 
-/* MotionPlay — table tennis */
+/* MotionPlay, table tennis */
 .ph-art-motion {
   background: linear-gradient(160deg, #3b3c2e, #1d1e17);
   color: #f1f0e6;
@@ -670,15 +668,24 @@
     width: calc(var(--w) * 2.2vw);
   }
 
-  /* Keep the lower cards clear of the scroll hint. */
-  .ph-card[data-card="motionplay"] {
-    top: 70% !important;
-    left: 24% !important;
+  .ph-card[data-card="blabberly"] {
+    top: 21% !important;
+    left: 27% !important;
+  }
+
+  .ph-card[data-card="airlearn"] {
+    top: 19% !important;
+    left: 72% !important;
   }
 
   .ph-card[data-card="store-rating-platform"] {
-    top: 68% !important;
-    left: 78% !important;
+    top: 75% !important;
+    left: 27% !important;
+  }
+
+  .ph-card[data-card="forgeflow"] {
+    top: 74% !important;
+    left: 72% !important;
   }
 
   .ph-card.is-desktop-only {
@@ -704,4 +711,25 @@
   .ph *::before {
     animation: none !important;
   }
+}
+
+
+/* ---------- Screenshot cards ---------- */
+
+.ph-art-shot {
+  background: #1b1a1f;
+  color: var(--ph-ink);
+}
+
+.ph-shot {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #0d0c0f;
+}
+
+.ph-shot-img {
+  object-fit: cover;
+  object-position: 50% 0%;
 }
