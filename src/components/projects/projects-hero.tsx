@@ -23,11 +23,11 @@ type CardSpec = {
 
 const CARDS: CardSpec[] = [
   { id: "blabberly", slug: "blabberly", x: 14, y: 21, w: 15, rot: -6, depth: 0.9, front: false, mobile: true },
-  { id: "airlearn", slug: "airlearn", x: 88.5, y: 19, w: 13, rot: 6, depth: 1.1, front: false, mobile: true },
+  { id: "airlearn", slug: "airlearn", x: 80, y: 19, w: 13, rot: 6, depth: 1.1, front: false, mobile: true },
   { id: "store-rating-platform", slug: "store-rating-platform", x: 12, y: 74, w: 15, rot: 5, depth: 0.7, front: true, mobile: true },
   { id: "netskope", slug: "netskope", x: 37, y: 85, w: 12, rot: -5, depth: 1.2, front: true, mobile: false },
-  { id: "forgeflow", slug: "forgeflow", x: 63, y: 85, w: 15, rot: 4, depth: 1, front: true, mobile: true },
-  { id: "motionplay", slug: "motionplay", x: 88, y: 72, w: 12.5, rot: -7, depth: 0.8, front: true, mobile: false },
+  { id: "forgeflow", slug: "forgeflow", x: 57, y: 85, w: 15, rot: 4, depth: 1, front: true, mobile: true },
+  { id: "motionplay", slug: "motionplay", x: 80.5, y: 68, w: 12.5, rot: -7, depth: 0.8, front: true, mobile: false },
 ];
 
 /**

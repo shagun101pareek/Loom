@@ -121,8 +121,9 @@ export function JourneyView({ photos = {} }: { photos?: Record<string, string | 
 
   useSlideControl({
     wheel: (delta, gestureStart) => {
+      const now = clock();
       // One move per gesture, and none while a move is still playing.
-      if (gestureStart === usedGesture.current || clock() < busyUntil.current) return true;
+      if (gestureStart === usedGesture.current || now < busyUntil.current) return true;
       const next = step.current + Math.sign(delta);
       if (next < 0 || next > LAST_STEP) return false;
       usedGesture.current = gestureStart;

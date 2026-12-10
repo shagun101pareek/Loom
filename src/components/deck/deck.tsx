@@ -118,9 +118,7 @@ export function Deck({ aboutAssets }: { aboutAssets: AboutAssets }) {
     blockGesture.current = true;
 
     let lastWheel = 0;
-    let lastAbs = 0;
     let lastSign = 0;
-    let lastSurge = 0;
     let gestureStart = 0;
     let travel = 0;
 
@@ -135,15 +133,12 @@ export function Deck({ aboutAssets }: { aboutAssets: AboutAssets }) {
       event.preventDefault();
 
       const now = performance.now();
-      // A trackpad's momentum keeps the stream going with no gap, so also treat a
-      // sudden surge (a new swipe over decaying momentum) or a reversal as fresh.
+      // A gesture is everything until the stream pauses (or reverses). A trackpad
+      // flick's momentum is one unbroken stream, so it can never count twice.
       const abs = Math.abs(delta);
       const sign = Math.sign(delta);
-      const surge = abs > 14 && abs > lastAbs * 2.2 + 6 && now - lastSurge > 350;
-      const fresh = now - lastWheel > GESTURE_GAP_MS || surge || (sign !== lastSign && abs > 4);
-      if (surge) lastSurge = now;
+      const fresh = now - lastWheel > GESTURE_GAP_MS || (sign !== lastSign && abs > 4);
       lastWheel = now;
-      lastAbs = abs;
       lastSign = sign;
       if (fresh) {
         gestureStart = now;
